@@ -71,6 +71,20 @@ const THENDI_GALLERY = {
   duo: { src: "assets/img/thendi/group.webp", alt: "Black and white Thendi tees, walking together" },
 };
 
+const BLUE_TICK_GALLERY = {
+  "Regular Tee": {
+    black: { src: "assets/img/blue-tick/regular-black.webp", alt: "Black Blue Tick regular tee, Fort Kochi" },
+    white: { src: "assets/img/blue-tick/regular-white.webp", alt: "White Blue Tick regular tee, Alappuzha" },
+  },
+  "Oversized Tee": {
+    black: { src: "assets/img/blue-tick/oversized-black.webp", alt: "Black Blue Tick oversized tee, Fort Kochi" },
+    white: { src: "assets/img/blue-tick/oversized-white.webp", alt: "White Blue Tick oversized tee, Alappuzha" },
+  },
+};
+const blueTickImagePaths = new Set(Object.values(BLUE_TICK_GALLERY).flatMap((colors) =>
+  Object.values(colors).map(({ src }) => "/" + src)
+));
+
 async function renderProduct() {
   const root = document.getElementById("product");
   if (!root) return;
@@ -88,12 +102,19 @@ async function renderProduct() {
   if (window.PCAnalytics) PCAnalytics.track("product_view", { productId: p.handle, productTitle: p.title });
 
   const isThendi = p.handle === "thendi";
+  const isBlueTick = p.handle === "blue-tick";
   const initialColor = isThendi && colors.includes("white") ? "white" : colors[0] || "";
   const state = { type: p.types[0], color: initialColor, size: "M", imgIndex: 0 };
   if (!sizes.includes(state.size)) state.size = sizes[0] || "";
 
   function galleryViews() {
-    const views = images.map((src, index) => ({ src, alt: `view ${index + 1}` }));
+    const lead = isBlueTick ? BLUE_TICK_GALLERY[state.type]?.[state.color.toLowerCase()] : null;
+    const baseImages = lead ? images.filter((src) => {
+      try { return !blueTickImagePaths.has(new URL(src, location.href).pathname); }
+      catch { return true; }
+    }) : images;
+    const views = baseImages.map((src, index) => ({ src, alt: `view ${index + 1}` }));
+    if (lead) views.unshift({ ...lead, mockup: true });
     if (isThendi && (state.color === "black" || state.color === "white")) {
       const lead = { ...THENDI_GALLERY[state.color], mockup: true };
       const duo = { ...THENDI_GALLERY.duo, mockup: true };
@@ -140,15 +161,21 @@ async function renderProduct() {
     else noteEl.textContent = "Ordering is not set up yet. Store owner: add your Razorpay links in config.js.";
   }
   function setActive(id,val){const box=document.getElementById(id);if(!box)return;box.querySelectorAll(".pill").forEach((b)=>b.classList.toggle("on",b.dataset.v===val));}
-  bindPills("typePills",(v)=>{state.type=v;paint();});
+  function resetGallery() {
+    views = galleryViews();
+    thumbs.innerHTML = thumbnailMarkup();
+    showView(0);
+  }
+  bindPills("typePills", (type) => {
+    const changed = state.type !== type;
+    state.type = type;
+    if (isBlueTick && changed) resetGallery();
+    paint();
+  });
   bindPills("colorPills", (color) => {
     const changed = state.color !== color;
     state.color = color;
-    if (isThendi && changed) {
-      views = galleryViews();
-      thumbs.innerHTML = thumbnailMarkup();
-      showView(0);
-    }
+    if ((isThendi || isBlueTick) && changed) resetGallery();
     paint();
   });
   bindPills("sizePills",(v)=>{state.size=v;paint();});
@@ -198,3 +225,4 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<
 
 renderGrid();
 renderProduct();
+

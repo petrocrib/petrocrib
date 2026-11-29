@@ -264,6 +264,10 @@ img { max-width: 100%; display: block; }
   border-radius: 10px; border: 2px solid transparent; cursor: pointer; opacity: .7;
 }
 .thumbs img.active, .thumbs img:hover { border-color: var(--ink); opacity: 1; }
+.thumbs .thumb-button {
+  background: transparent; border: 0; border-radius: 10px; padding: 0; cursor: pointer;
+}
+.thumbs .thumb-button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 
 .pinfo h1 { font-size: clamp(1.5rem, 3.6vw, 2.4rem); margin-bottom: 10px; }
 .pinfo .price {
@@ -621,3 +625,4 @@ body.yellow-page .btn.secondary { background: transparent; color: #000; border-c
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+

@@ -71,6 +71,10 @@ const THENDI_GALLERY = {
   duo: { src: "assets/img/thendi/group.webp", alt: "Black and white Thendi tees, walking together" },
 };
 
+const BLUE_TICK_HOODIE_DUO = {
+  src: "assets/img/blue-tick/hoodie-duo.webp",
+  alt: "Black and white Blue Tick hoodies, Munnar",
+};
 const BLUE_TICK_GALLERY = {
   "Regular Tee": {
     black: { src: "assets/img/blue-tick/regular-black.webp", alt: "Black Blue Tick regular tee, Fort Kochi" },
@@ -80,10 +84,8 @@ const BLUE_TICK_GALLERY = {
     black: { src: "assets/img/blue-tick/oversized-black.webp", alt: "Black Blue Tick oversized tee, Fort Kochi" },
     white: { src: "assets/img/blue-tick/oversized-white.webp", alt: "White Blue Tick oversized tee, Alappuzha" },
   },
+  Hoodie: { black: BLUE_TICK_HOODIE_DUO, white: BLUE_TICK_HOODIE_DUO },
 };
-const blueTickImagePaths = new Set(Object.values(BLUE_TICK_GALLERY).flatMap((colors) =>
-  Object.values(colors).map(({ src }) => "/" + src)
-));
 
 async function renderProduct() {
   const root = document.getElementById("product");
@@ -107,14 +109,14 @@ async function renderProduct() {
   const state = { type: p.types[0], color: initialColor, size: "M", imgIndex: 0 };
   if (!sizes.includes(state.size)) state.size = sizes[0] || "";
 
+  function blueTickLead() {
+    return isBlueTick ? BLUE_TICK_GALLERY[state.type]?.[state.color.toLowerCase()] : null;
+  }
+
   function galleryViews() {
-    const lead = isBlueTick ? BLUE_TICK_GALLERY[state.type]?.[state.color.toLowerCase()] : null;
-    const baseImages = lead ? images.filter((src) => {
-      try { return !blueTickImagePaths.has(new URL(src, location.href).pathname); }
-      catch { return true; }
-    }) : images;
-    const views = baseImages.map((src, index) => ({ src, alt: `view ${index + 1}` }));
-    if (lead) views.unshift({ ...lead, mockup: true });
+    const selected = blueTickLead();
+    if (selected) return [{ ...selected, mockup: true }];
+    const views = images.map((src, index) => ({ src, alt: `view ${index + 1}` }));
     if (isThendi && (state.color === "black" || state.color === "white")) {
       const lead = { ...THENDI_GALLERY[state.color], mockup: true };
       const duo = { ...THENDI_GALLERY.duo, mockup: true };
@@ -200,7 +202,7 @@ async function renderProduct() {
   const addBtn = document.getElementById("addBtn");
   const cartOn = !!(STORE_CONFIG.WORKER_URL && window.Cart);
   if (!cartOn && addBtn) addBtn.style.display = "none";
-  function cartItem(){return{productId:p.handle,title:p.title,variant:`${state.type} / ${cap(state.color)} / ${state.size}`,price:currentPrice(),img:images[0]||""};}
+  function cartItem(){return{productId:p.handle,title:p.title,variant:`${state.type} / ${cap(state.color)} / ${state.size}`,price:currentPrice(),img:blueTickLead()?.src||images[0]||""};}
   if (cartOn && addBtn) addBtn.addEventListener("click",()=>Cart.add(cartItem(),false));
   buyBtn.addEventListener("click",async()=>{
     if(cartOn){Cart.add(cartItem(),true);return;}

@@ -37,7 +37,7 @@ async function renderGrid() {
     grid.innerHTML = `<div class="empty">No designs are live right now. Check back soon.</div>`;
     return;
   }
-  const featured = ["blue-tick", "thendi"].map((handle) => products.find((p) => p.handle === handle)).filter(Boolean);
+  const featured = ["blue-tick", "thendi", "better-call-thekumootil", "sagar-alias-jacky", "thakida-thakida-christy-regular-tee"].map((handle) => products.find((p) => p.handle === handle)).filter(Boolean);
   const shopProducts = [...featured, ...products.filter((p) => !featured.includes(p))];
   grid.innerHTML = shopProducts.map((p) => {
     const priceLabel = money(p.minPrice);

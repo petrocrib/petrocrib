@@ -26,5 +26,5 @@ const STORE_CONFIG = {
   instagram: "petrocrib_",
   email: "petrocrib@gmail.com",
   phone: "+91 8129477575",
-  address: "Venmony Tazham, Venmony PO, Chengannur, Alappuzha District, Kerala 689509, India",
+  address: "Chengannur, Alappuzha",
 };

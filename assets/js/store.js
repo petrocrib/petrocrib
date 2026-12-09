@@ -3,6 +3,9 @@
 const money = (n) => "₹" + Number(n).toLocaleString("en-IN");
 let productsPromise = null;
 const ABSOLUTE = "absolute-ezhutachan", ORANGE_EDITION = "absolute-ezhutachan-orange";
+function absoluteWhitePhoto(p) {
+  return (p.images || []).find((src) => /absolute-ezhutachan-(?:kerala-mockup|white-tee-mockup)/i.test(src));
+}
 
 async function loadProducts() {
   if (productsPromise) return productsPromise;
@@ -41,9 +44,8 @@ async function renderGrid() {
   const featured = ["ezhutachan", "absolute-ezhutachan", "blue-tick", "thendi", "better-call-thekumootil", "sagar-alias-jacky", "thakida-thakida-christy-regular-tee"].map((handle) => products.find((p) => p.handle === handle)).filter(Boolean);
   const shopProducts = [...featured, ...products.filter((p) => !featured.includes(p) && (p.handle !== ORANGE_EDITION || !products.some((x) => x.handle === ABSOLUTE)))];
   grid.innerHTML = shopProducts.map((p) => {
-    const orangeCover = p.handle === ABSOLUTE ? products.find((item) => item.handle === ORANGE_EDITION && item.colors?.includes("orange"))?.images?.[0] : null;
-    const priceLabel = (orangeCover ? "From " : "") + money(p.minPrice);
-    const img = p.handle === "thendi" ? THENDI_GALLERY.white.src : orangeCover || (p.images || [])[0] || "";
+    const priceLabel = money(p.minPrice);
+    const img = p.handle === "thendi" ? THENDI_GALLERY.white.src : (p.handle === ABSOLUTE && absoluteWhitePhoto(p)) || (p.images || [])[0] || "";
     return `
       <a class="card" href="product.html?handle=${encodeURIComponent(p.handle)}">
         <div class="thumb"><img loading="lazy" src="${img}" alt="${escapeHtml(p.title)}"></div>
@@ -116,8 +118,8 @@ async function renderProduct() {
 
   const isThendi = p.handle === "thendi";
   const isBlueTick = p.handle === "blue-tick";
-  const openOrange = grouped && (handle === ABSOLUTE || handle === ORANGE_EDITION);
-  const initialColor = openOrange ? "orange" : isThendi && colors.includes("white") ? "white" : colors[0] || "";
+  const openOrange = grouped && handle === ORANGE_EDITION;
+  const initialColor = openOrange ? "orange" : (isThendi || (p.handle === ABSOLUTE && absoluteWhitePhoto(p))) && colors.includes("white") ? "white" : colors[0] || "";
   const state = { type: openOrange ? orangeTypes[0] : p.types[0], color: initialColor, size: "M", imgIndex: 0 };
   const selectedProduct = () => grouped && state.color === "orange" ? orange : p;
   const selectedSizes = () => grouped && state.color === "orange" && orange.sizes?.length ? orange.sizes : baseSizes;
@@ -128,9 +130,9 @@ async function renderProduct() {
   }
 
   function galleryViews() {
-    if (grouped) {
-      const primary = state.color === "orange" ? orange.images?.[0] : images[baseColors.indexOf(state.color)];
-      return [...new Set([primary, ...images, ...(orange.images || [])].filter(Boolean))].map((src, i) => ({src, alt: "view " + (i + 1)}));
+    if (p.handle === ABSOLUTE) {
+      const primary = state.color === "orange" ? orange?.images?.[0] : state.color === "white" ? absoluteWhitePhoto(p) || images[baseColors.indexOf(state.color)] : images[baseColors.indexOf(state.color)];
+      return [...new Set([primary, ...images, ...(grouped ? orange.images || [] : [])].filter(Boolean))].map((src, i) => ({src, alt: "view " + (i + 1)}));
     }
     const selected = blueTickLead();
     if (selected) {
@@ -217,7 +219,7 @@ async function renderProduct() {
     const changed = state.color !== color;
     state.color = color;
     if (grouped && !selectedSizes().includes(state.size)) state.size = selectedSizes()[0] || "";
-    if ((isThendi || isBlueTick || grouped) && changed) resetGallery();
+    if ((isThendi || isBlueTick || p.handle === ABSOLUTE) && changed) resetGallery();
     paint();
   });
   bindPills("sizePills",(v)=>{state.size=v;paint();});
@@ -250,7 +252,7 @@ async function renderProduct() {
   const addBtn = document.getElementById("addBtn");
   const cartOn = !!(STORE_CONFIG.WORKER_URL && window.Cart);
   if (!cartOn && addBtn) addBtn.style.display = "none";
-  function cartItem(){const sku=selectedProduct();return{productId:sku.handle,title:sku.title,variant:`${state.type} / ${cap(state.color)} / ${state.size}`,price:currentPrice(),img:grouped?(views[0]?.src||""):(blueTickLead()?.src||images[0]||"")};}
+  function cartItem(){const sku=selectedProduct();return{productId:sku.handle,title:sku.title,variant:`${state.type} / ${cap(state.color)} / ${state.size}`,price:currentPrice(),img:p.handle===ABSOLUTE?(views[0]?.src||""):(blueTickLead()?.src||images[0]||"")};}
   if (cartOn && addBtn) addBtn.addEventListener("click",()=>Cart.add(cartItem(),false));
   buyBtn.addEventListener("click",async()=>{
     if(cartOn){Cart.add(cartItem(),true);return;}

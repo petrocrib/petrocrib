@@ -41,8 +41,9 @@ async function renderGrid() {
   const featured = ["ezhutachan", "absolute-ezhutachan", "blue-tick", "thendi", "better-call-thekumootil", "sagar-alias-jacky", "thakida-thakida-christy-regular-tee"].map((handle) => products.find((p) => p.handle === handle)).filter(Boolean);
   const shopProducts = [...featured, ...products.filter((p) => !featured.includes(p) && (p.handle !== ORANGE_EDITION || !products.some((x) => x.handle === ABSOLUTE)))];
   grid.innerHTML = shopProducts.map((p) => {
-    const priceLabel = money(p.minPrice);
-    const img = p.handle === "thendi" ? THENDI_GALLERY.white.src : (p.images || [])[0] || "";
+    const orangeCover = p.handle === ABSOLUTE ? products.find((item) => item.handle === ORANGE_EDITION && item.colors?.includes("orange"))?.images?.[0] : null;
+    const priceLabel = (orangeCover ? "From " : "") + money(p.minPrice);
+    const img = p.handle === "thendi" ? THENDI_GALLERY.white.src : orangeCover || (p.images || [])[0] || "";
     return `
       <a class="card" href="product.html?handle=${encodeURIComponent(p.handle)}">
         <div class="thumb"><img loading="lazy" src="${img}" alt="${escapeHtml(p.title)}"></div>
@@ -115,7 +116,7 @@ async function renderProduct() {
 
   const isThendi = p.handle === "thendi";
   const isBlueTick = p.handle === "blue-tick";
-  const openOrange = grouped && handle === ORANGE_EDITION;
+  const openOrange = grouped && (handle === ABSOLUTE || handle === ORANGE_EDITION);
   const initialColor = openOrange ? "orange" : isThendi && colors.includes("white") ? "white" : colors[0] || "";
   const state = { type: openOrange ? orangeTypes[0] : p.types[0], color: initialColor, size: "M", imgIndex: 0 };
   const selectedProduct = () => grouped && state.color === "orange" ? orange : p;

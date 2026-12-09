@@ -2,6 +2,7 @@
 
 const money = (n) => "₹" + Number(n).toLocaleString("en-IN");
 let productsPromise = null;
+const ABSOLUTE = "absolute-ezhutachan", ORANGE_EDITION = "absolute-ezhutachan-orange";
 
 async function loadProducts() {
   if (productsPromise) return productsPromise;
@@ -38,7 +39,7 @@ async function renderGrid() {
     return;
   }
   const featured = ["ezhutachan", "absolute-ezhutachan", "blue-tick", "thendi", "better-call-thekumootil", "sagar-alias-jacky", "thakida-thakida-christy-regular-tee"].map((handle) => products.find((p) => p.handle === handle)).filter(Boolean);
-  const shopProducts = [...featured, ...products.filter((p) => !featured.includes(p))];
+  const shopProducts = [...featured, ...products.filter((p) => !featured.includes(p) && (p.handle !== ORANGE_EDITION || !products.some((x) => x.handle === ABSOLUTE)))];
   grid.innerHTML = shopProducts.map((p) => {
     const priceLabel = money(p.minPrice);
     const img = p.handle === "thendi" ? THENDI_GALLERY.white.src : (p.images || [])[0] || "";
@@ -93,28 +94,43 @@ async function renderProduct() {
   if (!root) return;
   const handle = new URLSearchParams(location.search).get("handle");
   const products = await loadProducts();
-  const p = products.find((x) => x.handle === handle) || products[0];
+  const absolute = products.find((x) => x.handle === ABSOLUTE);
+  const orangeRecord = products.find((x) => x.handle === ORANGE_EDITION && x.colors?.includes("orange"));
+  const p = (handle === ORANGE_EDITION && orangeRecord && absolute) || products.find((x) => x.handle === handle) || products[0];
   if (!p) {
     root.innerHTML = `<div class="pinfo"><h1>Product unavailable</h1><p>This design is not currently live.</p><a class="back" href="index.html#shop">← Back to all designs</a></div>`;
     return;
   }
-  const colors = Array.isArray(p.colors) ? p.colors : [];
-  const sizes = Array.isArray(p.sizes) ? p.sizes : [];
+  const orange = p.handle === ABSOLUTE ? orangeRecord : null;
+  // The combined page keeps separate live catalog records for server-validated checkout.
+  const orangeTypes = orange ? p.types.filter((t) => orange.types.includes(t) && /regular|oversized/i.test(t)) : [];
+  const grouped = orangeTypes.length > 0;
+  const baseColors = Array.isArray(p.colors) ? p.colors : [];
+  const colors = grouped ? [...new Set([...baseColors, "orange"])] : baseColors;
+  const baseSizes = Array.isArray(p.sizes) ? p.sizes : [];
+  const sizes = grouped ? [...new Set([...baseSizes, ...(orange.sizes || [])])] : baseSizes;
   const images = Array.isArray(p.images) ? p.images : [];
   document.title = p.title + " — " + STORE_CONFIG.storeName;
   if (window.PCAnalytics) PCAnalytics.track("product_view", { productId: p.handle, productTitle: p.title });
 
   const isThendi = p.handle === "thendi";
   const isBlueTick = p.handle === "blue-tick";
-  const initialColor = isThendi && colors.includes("white") ? "white" : colors[0] || "";
-  const state = { type: p.types[0], color: initialColor, size: "M", imgIndex: 0 };
-  if (!sizes.includes(state.size)) state.size = sizes[0] || "";
+  const openOrange = grouped && handle === ORANGE_EDITION;
+  const initialColor = openOrange ? "orange" : isThendi && colors.includes("white") ? "white" : colors[0] || "";
+  const state = { type: openOrange ? orangeTypes[0] : p.types[0], color: initialColor, size: "M", imgIndex: 0 };
+  const selectedProduct = () => grouped && state.color === "orange" ? orange : p;
+  const selectedSizes = () => grouped && state.color === "orange" && orange.sizes?.length ? orange.sizes : baseSizes;
+  if (!selectedSizes().includes(state.size)) state.size = selectedSizes()[0] || "";
 
   function blueTickLead() {
     return isBlueTick ? BLUE_TICK_GALLERY[state.type]?.[state.color.toLowerCase()] : null;
   }
 
   function galleryViews() {
+    if (grouped) {
+      const primary = state.color === "orange" ? orange.images?.[0] : images[baseColors.indexOf(state.color)];
+      return [...new Set([primary, ...images, ...(orange.images || [])].filter(Boolean))].map((src, i) => ({src, alt: "view " + (i + 1)}));
+    }
     const selected = blueTickLead();
     if (selected) {
       return [selected, ...BLUE_TICK_PHOTOS.filter((photo) => photo.src !== selected.src)]
@@ -152,6 +168,7 @@ async function renderProduct() {
       ${colors.length ? `<div class="opt-group"><div class="label">Color</div><div class="pills" id="colorPills">${colors.map((c)=>`<button class="pill" data-v="${escapeHtml(c)}">${escapeHtml(cap(c))}</button>`).join("")}</div></div>` : ""}
       ${sizes.length ? `<div class="opt-group"><div class="label">Size</div><div class="pills" id="sizePills">${sizes.map((s)=>`<button class="pill" data-v="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")}</div></div>` : ""}
       <div class="buy-row"><button class="btn secondary" id="addBtn">Add to cart</button><button class="btn" id="buyBtn">Buy now</button></div>
+      ${grouped ? '<p class="order-note">Orange is available in regular and oversized tees only.</p>' : ""}
       <div class="order-note" id="orderNote"></div><div id="sizeGuide"></div>
       <div class="desc">${p.body || ""}</div><a class="back" href="index.html">← Back to all designs</a>
     </div>`;
@@ -159,11 +176,20 @@ async function renderProduct() {
   const priceEl = document.getElementById("price");
   const noteEl = document.getElementById("orderNote");
   const buyBtn = document.getElementById("buyBtn");
-  function currentPrice() { return Math.round(p.typePrices[state.type]); }
+  function currentPrice() { return Math.round(selectedProduct().typePrices[state.type]); }
   function summary() { return `${p.title} | ${state.type} | ${cap(state.color)} | Size ${state.size}`; }
   const sgEl = document.getElementById("sizeGuide");
   function paint() {
     priceEl.textContent = money(currentPrice());
+    if (grouped) {
+      document.getElementById("typePills")?.querySelectorAll("button").forEach((b) => {
+        const t = b.dataset.v;
+        b.disabled = state.color === "orange" && !orangeTypes.includes(t);
+        b.textContent = b.disabled ? t + " — not in orange" : t + " — " + money(selectedProduct().typePrices[t]);
+      });
+      document.getElementById("colorPills")?.querySelectorAll("button").forEach((b) => { b.disabled = b.dataset.v === "orange" && !orangeTypes.includes(state.type); });
+      document.getElementById("sizePills")?.querySelectorAll("button").forEach((b) => { b.disabled = !selectedSizes().includes(b.dataset.v); });
+    }
     if (sgEl) sgEl.innerHTML = guideTable(guideForType(state.type));
     setActive("typePills", state.type); setActive("colorPills", state.color); setActive("sizePills", state.size);
     if (STORE_CONFIG.WORKER_URL) { noteEl.textContent = "Free delivery across India. Add multiple designs to one order!"; return; }
@@ -179,15 +205,18 @@ async function renderProduct() {
     showView(0);
   }
   bindPills("typePills", (type) => {
+    if (grouped && state.color === "orange" && !orangeTypes.includes(type)) return;
     const changed = state.type !== type;
     state.type = type;
     if (isBlueTick && changed) resetGallery();
     paint();
   });
   bindPills("colorPills", (color) => {
+    if (grouped && color === "orange" && !orangeTypes.includes(state.type)) return;
     const changed = state.color !== color;
     state.color = color;
-    if ((isThendi || isBlueTick) && changed) resetGallery();
+    if (grouped && !selectedSizes().includes(state.size)) state.size = selectedSizes()[0] || "";
+    if ((isThendi || isBlueTick || grouped) && changed) resetGallery();
     paint();
   });
   bindPills("sizePills",(v)=>{state.size=v;paint();});
@@ -220,7 +249,7 @@ async function renderProduct() {
   const addBtn = document.getElementById("addBtn");
   const cartOn = !!(STORE_CONFIG.WORKER_URL && window.Cart);
   if (!cartOn && addBtn) addBtn.style.display = "none";
-  function cartItem(){return{productId:p.handle,title:p.title,variant:`${state.type} / ${cap(state.color)} / ${state.size}`,price:currentPrice(),img:blueTickLead()?.src||images[0]||""};}
+  function cartItem(){const sku=selectedProduct();return{productId:sku.handle,title:sku.title,variant:`${state.type} / ${cap(state.color)} / ${state.size}`,price:currentPrice(),img:grouped?(views[0]?.src||""):(blueTickLead()?.src||images[0]||"")};}
   if (cartOn && addBtn) addBtn.addEventListener("click",()=>Cart.add(cartItem(),false));
   buyBtn.addEventListener("click",async()=>{
     if(cartOn){Cart.add(cartItem(),true);return;}
@@ -245,4 +274,3 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<
 
 renderGrid();
 renderProduct();
-

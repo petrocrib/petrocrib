@@ -16,20 +16,20 @@ function sign(payload: string) {
 
 export function makeAdminToken() {
   const exp = Math.floor(Date.now() / 1000) + TTL;
-  const payload = String(exp);
+  const payload = `v2:${exp}`;
   return `${payload}.${sign(payload)}`;
 }
 
 export function verifyAdminToken(token?: string | null) {
   if (!token) return false;
   const [payload, sig] = token.split(".");
-  if (!payload || !sig || !/^\d+$/.test(payload)) return false;
+  if (!payload || !sig || !/^v2:\d+$/.test(payload)) return false;
   const expected = sign(payload);
   if (sig.length !== expected.length) return false;
   try {
     if (!timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return false;
   } catch { return false; }
-  return Number(payload) > Math.floor(Date.now() / 1000);
+  return Number(payload.slice(3)) > Math.floor(Date.now() / 1000);
 }
 
 export async function isAdmin() {

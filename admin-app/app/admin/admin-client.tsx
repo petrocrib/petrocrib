@@ -24,6 +24,7 @@ export default function AdminClient({initialTab="dashboard"}:{initialTab?:Tab}){
   const [orders,setOrders]=useState<Order[]>([]);
   const [products,setProducts]=useState<AdminProduct[]>([]);
   const [auth,setAuth]=useState<"loading"|"in"|"out">("loading");
+  const [username,setUsername]=useState("");
   const [password,setPassword]=useState("");
   const [error,setError]=useState("");
   const [q,setQ]=useState("");
@@ -117,7 +118,7 @@ export default function AdminClient({initialTab="dashboard"}:{initialTab?:Tab}){
 
   async function login(e:FormEvent){
     e.preventDefault();setError("");
-    const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
+    const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
     if(!r.ok){setError((await r.json()).error||"Login failed");return;}
     setPassword("");await loadAll();
   }
@@ -164,7 +165,7 @@ export default function AdminClient({initialTab="dashboard"}:{initialTab?:Tab}){
   const maxSource=useMemo(()=>Math.max(1,...(metrics?.sources||[]).map((d:any)=>Number(d.visitors||0))),[metrics]);
 
   if(auth==="loading") return <div className="login"><div className="loginCard"><Brand dark/><h1>Loading dashboard…</h1></div></div>;
-  if(auth==="out") return <div className="login"><form className="loginCard" onSubmit={login}><Brand dark/><div className="loginDivider"/><h1>Admin login</h1><p>Sales, products, visitors, carts and fulfilment in one place.</p><label className="loginLabel" htmlFor="adminPassword">Admin password</label><input id="adminPassword" type="password" placeholder="Enter admin password" value={password} onChange={e=>setPassword(e.target.value)} autoFocus autoComplete="current-password"/><button className="btn yellow">Open dashboard</button>{error&&<div className="error">{error}</div>}</form></div>;
+  if(auth==="out") return <div className="login"><form className="loginCard" onSubmit={login}><Brand dark/><div className="loginDivider"/><h1>Admin login</h1><p>Sales, products, visitors, carts and fulfilment in one place.</p><label className="loginLabel" htmlFor="adminUsername">Username</label><input id="adminUsername" type="text" value={username} onChange={e=>setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" maxLength={128} required autoFocus/><label className="loginLabel" htmlFor="adminPassword">Admin password</label><input id="adminPassword" type="password" placeholder="Enter admin password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" maxLength={1024} required/><button className="btn yellow">Open dashboard</button>{error&&<div className="error">{error}</div>}</form></div>;
 
   const s=metrics?.summary||{};
   return <div className="adminShell">

@@ -16,11 +16,14 @@ export async function POST(req: Request) {
     if (!isSameOriginRequest(req)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403, headers: { "Cache-Control": "no-store" } });
     }
-    const { password } = await req.json();
+    const { username, password } = await req.json();
+    const expectedUsername = process.env.ADMIN_USERNAME;
     const expected = process.env.ADMIN_PASSWORD;
-    if (!expected) return NextResponse.json({ error: "Admin login is not configured" }, { status: 503 });
-    if (typeof password !== "string" || !sameSecret(password, expected)) {
-      return NextResponse.json({ error: "Invalid password" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    if (!expectedUsername || !expected) return NextResponse.json({ error: "Admin login is not configured" }, { status: 503 });
+    const usernameMatches = typeof username === "string" && username.length <= 128 && sameSecret(username.trim(), expectedUsername);
+    const passwordMatches = typeof password === "string" && password.length <= 1024 && sameSecret(password, expected);
+    if (!usernameMatches || !passwordMatches) {
+      return NextResponse.json({ error: "Invalid username or password" }, { status: 401, headers: { "Cache-Control": "no-store" } });
     }
     const res = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
     res.cookies.set(adminCookie.name, makeAdminToken(), {

@@ -18,7 +18,8 @@ export async function validateCart(raw: any[]) {
   for (const input of raw) {
     const title = String(input?.title || "").trim();
     const variant = String(input?.variant || "").trim();
-    const qty = Math.min(10, Math.max(1, Math.round(Number(input?.qty) || 1)));
+    const qty = input?.qty;
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > 10) throw new Error("Invalid quantity");
     const p = catalogue.find(x => x.title === title);
     if (!p) throw new Error(`Unknown product: ${title}`);
     const parts = variant.split("/").map((x: string) => x.trim());
@@ -26,6 +27,8 @@ export async function validateCart(raw: any[]) {
     const color = parts[1] || "";
     const size = parts[2] || "";
     if (!p.types.includes(type) || typeof p.typePrices[type] !== "number") throw new Error(`Invalid variant: ${title}`);
+    const unitPrice = Math.round(p.typePrices[type]);
+    if (!Number.isSafeInteger(unitPrice) || unitPrice < 1) throw new Error("Invalid catalog price");
     if (color && p.colors?.length && !p.colors.map(c => c.toLowerCase()).includes(color.toLowerCase())) throw new Error(`Invalid color: ${title}`);
     if (size && p.sizes?.length && !p.sizes.includes(size)) throw new Error(`Invalid size: ${title}`);
     result.push({
@@ -35,7 +38,7 @@ export async function validateCart(raw: any[]) {
       color,
       size,
       type,
-      unitPrice: Math.round(p.typePrices[type]),
+      unitPrice,
       quantity: qty,
       image: p.images?.[0] || ""
     });

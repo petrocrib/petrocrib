@@ -1,13 +1,25 @@
 import { readFile } from "node:fs/promises";
-import { loadCatalog, productPage, shoppingFeed, sitemap } from "../lib/store-seo.mjs";
+import { homePage, loadCatalog, productPage, shoppingFeed, sitemap } from "../lib/store-seo.mjs";
 
 export default async function handler(req, res) {
   const search = new URL(req.url, "https://www.petrocrib.in").searchParams;
   const view = search.get("view");
   res.setHeader("Cache-Control", "no-cache");
   if (process.env.VERCEL_ENV === "preview") res.setHeader("X-Robots-Tag", "noindex");
-  if (!["feed", "sitemap", "product", "catalog"].includes(view)) {
+  if (!["home", "feed", "sitemap", "product", "catalog"].includes(view)) {
     return res.status(404).send("Not found");
+  }
+  if (view === "home") {
+    const template = await readFile(new URL("../index.html", import.meta.url), "utf8");
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    try {
+      const products = await loadCatalog();
+      res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=60, stale-while-revalidate=120, stale-if-error=600");
+      return res.status(200).send(homePage(template, products));
+    } catch (error) {
+      console.error("Homepage catalog unavailable:", error.message);
+      return res.status(200).send(template);
+    }
   }
   try {
     const products = await loadCatalog();

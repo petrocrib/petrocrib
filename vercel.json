@@ -63,10 +63,18 @@
   ],
   "functions": {
     "api/seo.mjs": {
-      "includeFiles": "product.html"
+      "includeFiles": "{index.html,product.html}"
     }
   },
   "rewrites": [
+    {
+      "source": "/index.html",
+      "destination": "/api/seo?view=home"
+    },
+    {
+      "source": "/",
+      "destination": "/api/seo?view=home"
+    },
     {
       "source": "/feed.xml",
       "destination": "/api/seo?view=feed"

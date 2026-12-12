@@ -40,8 +40,15 @@
   function syncCart() { if (window.PCAnalytics) PCAnalytics.syncCart(cart); }
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function safeImg(src) {
-    const value = String(src || "");
-    return /^(?:assets\/|https:\/\/(?:www\.)?petrocrib\.in\/|https:\/\/cdn\.shopify\.com\/)/i.test(value) ? esc(value) : "";
+    try {
+      const url = new URL(String(src || ""), location.origin);
+      if (url.origin === location.origin && url.pathname.startsWith("/assets/")) return esc(url.href);
+      const host = url.hostname.toLowerCase();
+      if (url.protocol === "https:" && !url.username && !url.password &&
+        (["petrocrib.in", "www.petrocrib.in", "cdn.shopify.com"].includes(host) ||
+          host.endsWith(".public.blob.vercel-storage.com"))) return esc(url.href);
+    } catch {}
+    return "";
   }
   function toast(msg) {
     const t = $("cartToast");
@@ -135,9 +142,10 @@
       box.innerHTML = `<div class="cp-empty"><div class="cp-empty-mark">0</div><h2>Your cart is empty</h2><p>Go grab a dialogue and come back here.</p><a class="btn" href="index.html#shop">Shop all designs</a></div>`;
     } else {
       box.innerHTML = cart.map((it, i) => {
+        const image = safeImg(it.img);
         const handle = it.productId ? `product.html?handle=${encodeURIComponent(it.productId)}` : "index.html#shop";
         return `<article class="cp-item">
-          <a class="cp-thumb" href="${handle}" aria-label="View ${esc(it.title)}"><img src="${safeImg(it.img)}" alt="${esc(it.title)}"></a>
+          <a class="cp-thumb" href="${handle}" aria-label="View ${esc(it.title)}"><img${image ? ` src="${image}"` : ""} alt="${esc(it.title)}"></a>
           <div class="cp-item-info">
             <a class="cp-item-title" href="${handle}">${esc(it.title)}</a>
             <div class="cp-item-var">${esc(it.variant)}</div>

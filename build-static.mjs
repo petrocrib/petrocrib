@@ -5,6 +5,7 @@ const out = "dist";
 
 const rootFiles = [
   "index.html",
+  "admin-mfa-preview.html",
   "robots.txt",
   "cart.html",
   "contact.html",

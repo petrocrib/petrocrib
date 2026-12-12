@@ -112,7 +112,13 @@ cards.forEach(card => {
     if (!start || start.id !== e.pointerId) return;
     const dx=e.clientX-start.x, dy=e.clientY-start.y;
     start = null;
-    if (Math.abs(dx) < 32 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    if (Math.abs(dx) < 32 || Math.abs(dx) < Math.abs(dy) * 1.25) {
+      if (e.pointerType === "touch" && Math.hypot(dx,dy) < 8) {
+        changedAt = performance.now();
+        card.click();
+      }
+      return;
+    }
     changedAt = performance.now();
     const direction = dx < 0 ? 1 : -1;
     show(requested + direction, true, direction);

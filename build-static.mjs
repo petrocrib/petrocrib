@@ -4,7 +4,6 @@ import path from "node:path";
 const out = "dist";
 
 const rootFiles = [
-  "index.html",
   "robots.txt",
   "cart.html",
   "contact.html",
@@ -30,11 +29,5 @@ policy = policy.replace(
   "This website is hosted on Vercel and our administration/backend services may be hosted by cloud service providers;"
 );
 await writeFile(policyPath, policy);
-
-// The source currently references this optional file, but it is not present in the repo.
-const indexPath = path.join(out, "index.html");
-let index = await readFile(indexPath, "utf8");
-index = index.replace('<script src="assets/js/bee3d.js"></script>', "");
-await writeFile(indexPath, index);
 
 console.log("PETROCRIB storefront prepared in dist/");

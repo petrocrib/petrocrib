@@ -29,7 +29,7 @@ export default async function handler(req, res) {
       if (!product) return res.status(404).send("Product unavailable. Browse all designs at https://www.petrocrib.in/.");
       const template = await readFile(new URL("../product.html", import.meta.url), "utf8");
       res.setHeader("Content-Type", "text/html; charset=utf-8");
-      content = productPage(template, product, search);
+      content = productPage(template, product, search, products);
     } else if (view === "catalog") {
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       content = JSON.stringify({ products });

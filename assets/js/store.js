@@ -104,7 +104,8 @@ async function renderProduct() {
   if (!root) return;
   const search = new URLSearchParams(location.search);
   const handle = search.get("handle");
-  const products = await loadProducts();
+  const embedded = document.getElementById("product-data");
+  const products = embedded ? JSON.parse(embedded.textContent) : await loadProducts();
   const absolute = products.find((x) => x.handle === ABSOLUTE);
   const orangeRecord = products.find((x) => x.handle === ORANGE_EDITION && x.colors?.includes("orange"));
   const p = (handle === ORANGE_EDITION && orangeRecord && absolute) || products.find((x) => x.handle === handle);
@@ -140,16 +141,21 @@ async function renderProduct() {
   }
 
   function galleryViews() {
+    function photoAlt(index, src) {
+      if (isThendi && /white-tendi/i.test(src)) return "White Thendi tee, flat front view";
+      if (isThendi && /black-tendi/i.test(src)) return "Black Thendi tee, flat front view";
+      return `${p.title} apparel design, ${index === 0 ? "primary product photo" : `product photo ${index + 1}`}`;
+    }
     if (p.handle === ABSOLUTE) {
       const primary = state.color === "orange" ? orange?.images?.[0] : state.color === "white" ? absoluteWhitePhoto(p) || images[baseColors.indexOf(state.color)] : images[baseColors.indexOf(state.color)];
-      return [...new Set([primary, ...images, ...(grouped ? orange.images || [] : [])].filter(Boolean))].map((src, i) => ({src, alt: "view " + (i + 1)}));
+      return [...new Set([primary, ...images, ...(grouped ? orange.images || [] : [])].filter(Boolean))].map((src, i) => ({src, alt: photoAlt(i, src)}));
     }
     const selected = blueTickLead();
     if (selected) {
       return [selected, ...BLUE_TICK_PHOTOS.filter((photo) => photo.src !== selected.src)]
         .map((photo) => ({ ...photo, mockup: true }));
     }
-    const views = images.map((src, index) => ({ src, alt: `view ${index + 1}` }));
+    const views = images.map((src, index) => ({ src, alt: photoAlt(index, src) }));
     if (isThendi && (state.color === "black" || state.color === "white")) {
       const lead = { ...THENDI_GALLERY[state.color], mockup: true };
       const duo = { ...THENDI_GALLERY.duo, mockup: true };
@@ -161,18 +167,15 @@ async function renderProduct() {
   }
   let views = galleryViews();
   function thumbnailMarkup() {
-    return views.map(({ src, alt }, index) => {
-      const active = index === 0 ? "active" : "";
-      if (isBlueTick) {
-        return `<button type="button" class="thumb-button" data-i="${index}" aria-label="View ${escapeHtml(alt)}" aria-pressed="${index === 0}"><img src="${escapeHtml(src)}" class="${active}" alt=""></button>`;
-      }
-      return `<img src="${escapeHtml(src)}" data-i="${index}" class="${active}" alt="${escapeHtml(alt)}">`;
+    return views.map(({ src, alt, mockup }, index) => {
+      const preview = mockup ? src.replace(/\.webp$/, "-thumb.webp") : src;
+      return `<button type="button" class="thumb-button" data-i="${index}" aria-label="View ${escapeHtml(alt)}" aria-pressed="${index === 0}"><img src="${escapeHtml(preview)}" loading="lazy" decoding="async" width="72" height="72" class="${index === 0 ? "active" : ""}" alt=""></button>`;
     }).join("");
   }
 
   root.innerHTML = `
     <div class="gallery">
-      <div class="main"><img id="mainImg" src="${escapeHtml(views[0]?.src || "")}" alt="${escapeHtml(views[0]?.mockup ? views[0].alt : p.title)}"${views[0]?.mockup ? ' class="mockup"' : ""}></div>
+      <div class="main"><img id="mainImg" src="${escapeHtml(views[0]?.src || "")}" alt="${escapeHtml(views[0]?.alt || p.title)}" fetchpriority="high" ${views[0]?.mockup ? `width="${isBlueTick ? 960 : 1122}" height="${isBlueTick ? 1200 : 1402}" class="mockup"` : ""}></div>
       <div class="thumbs" id="thumbs">${thumbnailMarkup()}</div>
     </div>
     <div class="pinfo">
@@ -241,22 +244,23 @@ async function renderProduct() {
     if (!view) return;
     const isMockup = Boolean(view.mockup);
     mainImg.src = view.src;
-    mainImg.alt = isMockup ? view.alt : p.title;
-    mainImg.classList.toggle("mockup", isMockup);
-    if (isBlueTick) {
-      thumbs.querySelectorAll("button[data-i]").forEach((thumb) => {
-        const active = Number(thumb.dataset.i) === index;
-        thumb.setAttribute("aria-pressed", String(active));
-        thumb.querySelector("img").classList.toggle("active", active);
-      });
+    mainImg.alt = view.alt;
+    if (isMockup) {
+      mainImg.width = isBlueTick ? 960 : 1122;
+      mainImg.height = isBlueTick ? 1200 : 1402;
     } else {
-      thumbs.querySelectorAll("img").forEach((thumb) => {
-        thumb.classList.toggle("active", Number(thumb.dataset.i) === index);
-      });
+      mainImg.removeAttribute("width");
+      mainImg.removeAttribute("height");
     }
+    mainImg.classList.toggle("mockup", isMockup);
+    thumbs.querySelectorAll("button[data-i]").forEach((thumb) => {
+      const active = Number(thumb.dataset.i) === index;
+      thumb.setAttribute("aria-pressed", String(active));
+      thumb.querySelector("img").classList.toggle("active", active);
+    });
   }
   thumbs.addEventListener("click", (event) => {
-    const thumb = event.target.closest(isBlueTick ? "button[data-i]" : "img[data-i]");
+    const thumb = event.target.closest("button[data-i]");
     if (thumb) showView(Number(thumb.dataset.i));
   });
   const addBtn = document.getElementById("addBtn");

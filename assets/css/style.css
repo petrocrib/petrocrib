@@ -629,7 +629,7 @@ body.yellow-page .btn.secondary { background: transparent; color: #000; border-c
 
 .related-designs { padding: 0 0 56px; color: #111; }
 .related-designs .section-title { color: inherit; margin: 0 0 16px; }
-.related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); }
+.related-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); }
 .related-card { display: block; border: 1px solid #111; border-radius: 10px; overflow: hidden; background: #111; color: #fcd019; }
 .related-card strong { display: block; padding: 8px; font-size: clamp(.8rem, 2vw, 1.05rem); overflow-wrap: anywhere; }
 .related-card:focus-visible { outline: 2px solid #111; outline-offset: 3px; }

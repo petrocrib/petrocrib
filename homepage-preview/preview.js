@@ -84,20 +84,13 @@ cards.forEach(card => {
     const incoming = new Image();
     incoming.src = urls[next];
     const decoded = incoming.decode().catch(() => {});
-    const restingTransform = "translateY(var(--card-lift,0px)) scale(var(--card-scale,1))";
-    const turn = angle => "perspective(850px) " + restingTransform + " rotateY(" + angle + "deg)";
-    motion = card.animate([
-      {transform:turn(0), filter:"brightness(1)"},
-      {transform:turn(-90 * direction), filter:"brightness(.93)"}
-    ], {duration:175,easing:"cubic-bezier(.55,.05,.78,.4)",fill:"forwards"});
-    Promise.all([motion.finished.catch(() => {}), Promise.race([decoded, new Promise(resolve => setTimeout(resolve,225))])]).then(() => {
+    Promise.race([decoded, new Promise(resolve => setTimeout(resolve,170))]).then(() => {
       if (token !== animationId) return;
       render();
-      motion.cancel();
-      motion = card.animate([
-        {transform:turn(90 * direction), filter:"brightness(.93)"},
-        {transform:turn(0), filter:"brightness(1)"}
-      ], {duration:225,easing:"cubic-bezier(.22,.65,.28,1)"});
+      motion = photo.animate([
+        {opacity:.85, transform:"translateX("+(8*direction)+"px)"},
+        {opacity:1, transform:"translateX(0)"}
+      ], {duration:150,easing:"ease-out"});
     });
   }
   galleries.push({ card, reset: () => { if (index !== 0 || requested !== 0) show(0,false); } });

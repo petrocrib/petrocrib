@@ -40,7 +40,7 @@ dialog::backdrop{background:#2e150ab8}dialog h2{font:400 19px/1.35 Bungee,system
 @media(max-width:670px){
  :root{--scene-h:clamp(317px,84vw,441px)}
  .scene-art{bottom:-30px;background:linear-gradient(105deg,#ffa423,#ffb921 47%,#ffa323)}
- .scene-art img{width:100%;max-width:100%;margin-top:calc(var(--scene-h) - 63vw + 11px);mask-image:linear-gradient(transparent,#000 59px)}
+ .scene-art img{width:120%;max-width:none;margin-inline-start:-10%;margin-top:calc(var(--scene-h) - 69.5vw + 11px);mask-image:linear-gradient(transparent,#000 54px)}
  .scene::after{bottom:-30px;background:radial-gradient(ellipse 122px 22px at 50% calc(100% - 13px),#fbc13ce0 12%,#fbc13c90 55%,transparent 100%),linear-gradient(180deg,transparent 0 calc(100% - 41px),#fbc13c1c calc(100% - 24px),#fbc13c6b calc(100% - 13px),var(--middle) 100%)}
  .site-head{display:grid;grid-template-columns:44px 1fr 44px;gap:9px;min-height:76px}
  .logo{width:min(170px,100%);margin:auto}

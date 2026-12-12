@@ -114,32 +114,45 @@ dialog::backdrop{background:#2e150ab8}dialog h2{font:400 19px/1.35 Bungee,system
  .footer-garden{height:193px;mask-image:linear-gradient(180deg,transparent 0,#000 54%)}
 }
 
-/* Keep the landscape and the shop on one continuous background. */
+/* Animate a feathered copy of the same hero pixels, not a second species of bee. */
+.scene-art{
+ --art-top:0px;--art-size:100vw;--art-file:url("chitram-desktop.webp");
+ --near-x:42.7%;--near-y:calc(var(--art-top) + 28.7vw);--near-rx:7.15vw;--near-ry:5.5vw;
+ --far-x:62.8%;--far-y:calc(var(--art-top) + 7.1vw);--far-rx:4.25vw;--far-ry:3vw;
+}
+.art-bee{
+ position:absolute;inset:0;pointer-events:none;background:var(--art-file) center var(--art-top) / var(--art-size) auto no-repeat;
+ mask-image:radial-gradient(ellipse var(--bx) var(--by) at var(--px) var(--py),#000 0 65%,transparent 100%);
+ animation:art-hover 6.4s ease-in-out infinite;
+}
+.art-bee-near{--bx:var(--near-rx);--by:var(--near-ry);--px:var(--near-x);--py:var(--near-y)}
+.art-bee-far{--bx:var(--far-rx);--by:var(--far-ry);--px:var(--far-x);--py:var(--far-y);animation-duration:8.1s;animation-delay:-2.8s}
+@keyframes art-hover{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,-3px)}52%{transform:translate(-3px,-1px)}76%{transform:translate(-1px,2px)}}
+.scene.bees-paused .art-bee{animation-play-state:paused}
+.bee-motion-toggle{position:absolute;z-index:2;right:clamp(18px,4vw,50px);top:89px;width:44px;height:44px;display:grid;place-items:center;color:#3b240f;background:none;border:0;cursor:pointer}
+.bee-motion-toggle[hidden]{display:none}
+.bee-motion-toggle svg{border-radius:50%;background:#ffcf7a9c;box-sizing:content-box;padding:5px}
+.bee-motion-toggle .play-mark,.bee-motion-toggle[aria-pressed=true] .pause-mark{display:none}
+.bee-motion-toggle[aria-pressed=true] .play-mark{display:initial}
 @media(min-width:671px){
  .scene::after{display:none}
- .scene-art{bottom:-58px;mask-image:linear-gradient(#000 0 calc(100% - 166px),#000b calc(100% - 108px),#0004 calc(100% - 38px),transparent 100%)}
+ .scene-art{bottom:-64px;mask-image:linear-gradient(#000 0 calc(100% - 147px),#000d calc(100% - 90px),#0005 calc(100% - 27px),transparent 100%)}
 }
-/* Flights finish within five seconds; the printed bees remain in the scene. */
-.scene-bees{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.scene-bee{position:absolute;width:clamp(23px,4.1vw,60px);height:auto;opacity:0;filter:drop-shadow(0 1px 1px #70351160)}
-.bee-near{inset-inline-start:15%;top:51%;animation:sunflower-drift 4.55s cubic-bezier(.31,.17,.43,.94) both}
-.bee-far{inset-inline-end:9%;top:36%;width:clamp(16px,2.4vw,37px);filter:blur(.28px);animation:sunflower-drift-far 4.55s .23s ease-in-out both}
-@keyframes sunflower-drift{
- 0%{opacity:0;transform:translate3d(88px,24px,0) rotate(-7deg) scale(.85)}
- 15%{opacity:.98} 32%{transform:translate3d(32px,-8px,0) rotate(7deg) scale(1)}
- 58%{transform:translate3d(10px,-13px,0) rotate(-6deg) scale(.96)} 75%{opacity:.97}
- 100%{opacity:0;transform:translate3d(-76px,-41px,0) rotate(11deg) scale(.8)}
-}
-@keyframes sunflower-drift-far{
- 0%{opacity:0;transform:translate3d(14px,-16px,0) rotate(-3deg) scaleX(-1)}
- 18%{opacity:.78} 45%{transform:translate3d(-17px,0,0) rotate(9deg) scaleX(-1)}
- 75%{opacity:.75} 100%{opacity:0;transform:translate3d(52px,-33px,0) rotate(-17deg) scaleX(-1)}
+@media(min-width:901px){
+ .scene-art{--art-top:calc(var(--scene-h) - 42vw + 20px)}
+ .scene-art::before{height:clamp(80px,calc(var(--art-top) + 95px),220px);background:linear-gradient(180deg,#ffae23,#ffb12a 35%,transparent)}
+ .scene-art img{margin-top:var(--art-top);mask-image:linear-gradient(transparent,#000 65px)}
+ .shop h2{text-align:center;text-shadow:0 0 12px #ffc260;margin-bottom:24px}
 }
 @media(max-width:670px){
- .bee-near{inset-inline-start:8%;top:55%;width:29px}
- .bee-far{inset-inline-end:12%;top:40%;width:19px}
+ .scene-art{
+  --art-top:calc(var(--scene-h) - 83.4vw + 11px);--art-size:144vw;--art-file:url("chitram-mobile-detail.webp");
+  --near-x:21%;--near-y:calc(var(--art-top) + 47.2vw);--near-rx:12.5vw;--near-ry:10.2vw;
+  --far-x:93.2%;--far-y:calc(var(--art-top) + 20.5vw);--far-rx:11.5vw;--far-ry:8.8vw;
+ }
+ .bee-motion-toggle{top:72px;right:13px}
 }
-@media(prefers-reduced-motion:reduce){.scene-bee{display:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.art-bee,.bee-motion-toggle{display:none;animation:none}}
 .store-promises,.brand-story{position:relative;z-index:2}
 .promise-grid{max-width:1130px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,54px);text-align:center;padding-block:20px clamp(40px,6vw,82px)}
 .promise svg{width:27px;height:27px;display:block;margin:0 auto 12px}
@@ -150,9 +163,9 @@ dialog::backdrop{background:#2e150ab8}dialog h2{font:400 19px/1.35 Bungee,system
 .brand-story p{max-width:66ch;margin:12px auto 0}
 .brand-story h2{font-size:clamp(28px,3.5vw,45px)}
 @media(max-width:670px){
- .promise-grid{max-width:410px;grid-template-columns:1fr;gap:24px;padding-top:10px}
- .promise{display:grid;grid-template-columns:34px 1fr;column-gap:12px;text-align:left}
- .promise svg{grid-row:span 2;margin:1px 0 0}
+ .promise-grid{max-width:410px;grid-template-columns:1fr;gap:30px;padding-top:10px}
+ .promise{text-align:center}
+ .promise svg{margin:0 auto 8px}
  .promise h3{margin-bottom:2px}
  .promise p,.brand-story p{font-size:13px}
  .brand-story{max-width:445px}

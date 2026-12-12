@@ -65,14 +65,40 @@ cards.forEach(card => {
   card.append(dots, label);
   card.classList.add("has-gallery");
   let index = 0, start = null, changedAt = -Infinity;
-  function show(n, announce = true) {
-    index = (n + urls.length) % urls.length;
-    photo.src = urls[index];
-    photo.alt = index ? product + ", photo " + (index + 1) : product;
-    Array.from(dots.children).forEach((dot,i) => dot.classList.toggle("current", i === index));
-    if (announce) label.textContent = "Photo " + (index + 1) + " of " + urls.length + ". Use left and right arrow keys to browse.";
+  let animationId = 0, motion = null;
+  let requested = index;
+  function show(n, announce = true, direction = 0) {
+    requested = (n + urls.length) % urls.length;
+    const next = requested;
+    const token = ++animationId;
+    motion?.cancel();
+    function render() {
+      if (token !== animationId) return;
+      index = next;
+      photo.src = urls[index];
+      photo.alt = index ? product + ", photo " + (index + 1) : product;
+      Array.from(dots.children).forEach((dot,i) => dot.classList.toggle("current", i === index));
+      if (announce) label.textContent = "Photo " + (index + 1) + " of " + urls.length + ". Use left and right arrow keys to browse.";
+    }
+    if (!direction || !mobile.matches || matchMedia("(prefers-reduced-motion:reduce)").matches) { render(); return; }
+    const incoming = new Image();
+    incoming.src = urls[next];
+    const decoded = incoming.decode().catch(() => {});
+    motion = photo.animate([
+      {opacity:1, transform:"translateX(0)", filter:"brightness(1)"},
+      {opacity:.58, transform:"translateX("+(-9*direction)+"px)", filter:"brightness(1.17)"}
+    ], {duration:115, easing:"ease-in", fill:"forwards"});
+    Promise.all([motion.finished.catch(() => {}), Promise.race([decoded, new Promise(resolve => setTimeout(resolve,240))])]).then(() => {
+      if (token !== animationId) return;
+      render();
+      motion.cancel();
+      motion = photo.animate([
+        {opacity:.59, transform:"translateX("+(12*direction)+"px)", filter:"brightness(1.14)"},
+        {opacity:1, transform:"translateX(0)", filter:"brightness(1)"}
+      ], {duration:220, easing:"cubic-bezier(.2,.7,.3,1)"});
+    });
   }
-  galleries.push({ card, reset: () => { if (index !== 0) show(0,false); } });
+  galleries.push({ card, reset: () => { if (index !== 0 || requested !== 0) show(0,false); } });
   dots.firstElementChild.classList.add("current");
   card.addEventListener("pointerdown", e => {
     changedAt = -Infinity;
@@ -86,7 +112,8 @@ cards.forEach(card => {
     start = null;
     if (Math.abs(dx) < 32 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
     changedAt = performance.now();
-    show(index + (dx < 0 ? 1 : -1));
+    const direction = dx < 0 ? 1 : -1;
+    show(requested + direction, true, direction);
   });
   card.addEventListener("click", e => {
     if (e.detail && performance.now() - changedAt < 420) {
@@ -96,7 +123,8 @@ cards.forEach(card => {
   card.addEventListener("keydown", e => {
     if (!mobile.matches || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
     e.preventDefault();
-    show(index + (e.key === "ArrowRight" ? 1 : -1));
+    const direction = e.key === "ArrowRight" ? 1 : -1;
+    show(requested + direction, true, direction);
   });
 });
 function syncGalleries() {

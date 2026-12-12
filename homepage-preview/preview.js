@@ -84,25 +84,27 @@ cards.forEach(card => {
     const incoming = new Image();
     incoming.src = urls[next];
     const decoded = incoming.decode().catch(() => {});
-    motion = photo.animate([
-      {opacity:1, transform:"translateX(0)", filter:"brightness(1)"},
-      {opacity:.58, transform:"translateX("+(-9*direction)+"px)", filter:"brightness(1.17)"}
-    ], {duration:115, easing:"ease-in", fill:"forwards"});
-    Promise.all([motion.finished.catch(() => {}), Promise.race([decoded, new Promise(resolve => setTimeout(resolve,240))])]).then(() => {
+    const restingTransform = "translateY(var(--card-lift,0px)) scale(var(--card-scale,1))";
+    const turn = angle => "perspective(850px) " + restingTransform + " rotateY(" + angle + "deg)";
+    motion = card.animate([
+      {transform:turn(0), filter:"brightness(1)"},
+      {transform:turn(-90 * direction), filter:"brightness(.93)"}
+    ], {duration:175,easing:"cubic-bezier(.55,.05,.78,.4)",fill:"forwards"});
+    Promise.all([motion.finished.catch(() => {}), Promise.race([decoded, new Promise(resolve => setTimeout(resolve,225))])]).then(() => {
       if (token !== animationId) return;
       render();
       motion.cancel();
-      motion = photo.animate([
-        {opacity:.59, transform:"translateX("+(12*direction)+"px)", filter:"brightness(1.14)"},
-        {opacity:1, transform:"translateX(0)", filter:"brightness(1)"}
-      ], {duration:220, easing:"cubic-bezier(.2,.7,.3,1)"});
+      motion = card.animate([
+        {transform:turn(90 * direction), filter:"brightness(.93)"},
+        {transform:turn(0), filter:"brightness(1)"}
+      ], {duration:225,easing:"cubic-bezier(.22,.65,.28,1)"});
     });
   }
   galleries.push({ card, reset: () => { if (index !== 0 || requested !== 0) show(0,false); } });
   dots.firstElementChild.classList.add("current");
   card.addEventListener("pointerdown", e => {
     changedAt = -Infinity;
-    if (mobile.matches && e.isPrimary && e.button === 0 && photo.contains(e.target))
+    if (mobile.matches && e.isPrimary && e.button === 0 && card.contains(e.target))
       start = {id:e.pointerId,x:e.clientX,y:e.clientY};
   });
   card.addEventListener("pointercancel", () => { start = null; });

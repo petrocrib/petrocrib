@@ -140,14 +140,3 @@ window.addEventListener("scroll", queueHighlight, {passive:true});
 window.addEventListener("resize", queueHighlight, {passive:true});
 syncGalleries();
 
-const beePause = document.querySelector(".bee-motion-toggle");
-if (beePause) {
-  beePause.hidden = false;
-  beePause.addEventListener("click", () => {
-    const paused = beePause.closest(".scene").classList.toggle("bees-paused");
-    beePause.setAttribute("aria-pressed", String(paused));
-    const label = paused ? "Resume bee motion" : "Pause bee motion";
-    beePause.setAttribute("aria-label", label);
-    beePause.title = label;
-  });
-}

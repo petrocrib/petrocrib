@@ -82,7 +82,8 @@ dialog::backdrop{background:#2e150ab8}dialog h2{font:400 19px/1.35 Bungee,system
  .shop .card-label{padding-inline:9px}
 }
 
-.store-footer{position:relative;z-index:2;overflow:hidden;text-align:center;background:linear-gradient(180deg,#ef7d24 0%,#f9a245 24%,#ffcb78 68%,#ebad56 100%)}
+.brand-footer-flow{background:linear-gradient(180deg,transparent 0%,#f7a142 30%,#ffca76 65%,#ebad56 100%)}
+.store-footer{position:relative;z-index:2;overflow:hidden;text-align:center}
 .footer-columns{max-width:880px;padding-block:clamp(42px,6.2vw,78px) 35px;display:grid;grid-template-columns:1fr 1fr;gap:34px clamp(30px,6vw,84px);align-items:start}
 .footer-brand{grid-column:1/-1;display:grid;justify-items:center;row-gap:9px}
 .footer-columns h2{font:400 24px/1.16 Bayon,system-ui,sans-serif;margin:0 0 13px;letter-spacing:.035em}
@@ -117,23 +118,17 @@ dialog::backdrop{background:#2e150ab8}dialog h2{font:400 19px/1.35 Bungee,system
 /* Animate a feathered copy of the same hero pixels, not a second species of bee. */
 .scene-art{
  --art-top:0px;--art-size:100vw;--art-file:url("chitram-desktop.webp");
- --near-x:42.7%;--near-y:calc(var(--art-top) + 28.7vw);--near-rx:7.15vw;--near-ry:5.5vw;
+ --near-x:32.7%;--near-y:calc(var(--art-top) + 22.3vw);--near-rx:5.45vw;--near-ry:5.5vw;
  --far-x:62.8%;--far-y:calc(var(--art-top) + 7.1vw);--far-rx:4.25vw;--far-ry:3vw;
 }
 .art-bee{
  position:absolute;inset:0;pointer-events:none;background:var(--art-file) center var(--art-top) / var(--art-size) auto no-repeat;
- mask-image:radial-gradient(ellipse var(--bx) var(--by) at var(--px) var(--py),#000 0 65%,transparent 100%);
+ mask-image:radial-gradient(ellipse var(--bx) var(--by) at var(--px) var(--py),#000 0 75%,transparent 100%);
  animation:art-hover 6.4s ease-in-out infinite;
 }
 .art-bee-near{--bx:var(--near-rx);--by:var(--near-ry);--px:var(--near-x);--py:var(--near-y)}
 .art-bee-far{--bx:var(--far-rx);--by:var(--far-ry);--px:var(--far-x);--py:var(--far-y);animation-duration:8.1s;animation-delay:-2.8s}
 @keyframes art-hover{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,-3px)}52%{transform:translate(-3px,-1px)}76%{transform:translate(-1px,2px)}}
-.scene.bees-paused .art-bee{animation-play-state:paused}
-.bee-motion-toggle{position:absolute;z-index:2;right:clamp(18px,4vw,50px);top:89px;width:44px;height:44px;display:grid;place-items:center;color:#3b240f;background:none;border:0;cursor:pointer}
-.bee-motion-toggle[hidden]{display:none}
-.bee-motion-toggle svg{border-radius:50%;background:#ffcf7a9c;box-sizing:content-box;padding:5px}
-.bee-motion-toggle .play-mark,.bee-motion-toggle[aria-pressed=true] .pause-mark{display:none}
-.bee-motion-toggle[aria-pressed=true] .play-mark{display:initial}
 @media(min-width:671px){
  .scene::after{display:none}
  .scene-art{bottom:-64px;mask-image:linear-gradient(#000 0 calc(100% - 147px),#000d calc(100% - 90px),#0005 calc(100% - 27px),transparent 100%)}
@@ -150,9 +145,10 @@ dialog::backdrop{background:#2e150ab8}dialog h2{font:400 19px/1.35 Bungee,system
   --near-x:21%;--near-y:calc(var(--art-top) + 47.2vw);--near-rx:12.5vw;--near-ry:10.2vw;
   --far-x:93.2%;--far-y:calc(var(--art-top) + 20.5vw);--far-rx:11.5vw;--far-ry:8.8vw;
  }
- .bee-motion-toggle{top:72px;right:13px}
+ .art-bee{animation-name:art-hover-mobile}
+ @keyframes art-hover-mobile{0%,100%{transform:translate(0,0)}22%{transform:translate(5px,-6px)}48%{transform:translate(-6px,-1px)}74%{transform:translate(2px,5px)}}
 }
-@media(prefers-reduced-motion:reduce){.art-bee,.bee-motion-toggle{display:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.art-bee{display:none;animation:none}}
 .store-promises,.brand-story{position:relative;z-index:2}
 .promise-grid{max-width:1130px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,54px);text-align:center;padding-block:20px clamp(40px,6vw,82px)}
 .promise svg{width:27px;height:27px;display:block;margin:0 auto 12px}

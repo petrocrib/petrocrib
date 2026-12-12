@@ -11,6 +11,13 @@ async function loadProducts() {
   if (productsPromise) return productsPromise;
   productsPromise = (async () => {
     try {
+      const response = await fetch("/catalog.json");
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data.products)) return data.products;
+      }
+    } catch (error) {}
+    try {
       const base = (typeof STORE_CONFIG !== "undefined" && STORE_CONFIG.BACKEND_URL) ? STORE_CONFIG.BACKEND_URL.replace(/\/$/, "") : "";
       if (base) {
         const res = await fetch(base + "/api/store/products", { cache: "no-store" });
@@ -95,11 +102,12 @@ const BLUE_TICK_PHOTOS = [...new Set(Object.values(BLUE_TICK_GALLERY).flatMap((c
 async function renderProduct() {
   const root = document.getElementById("product");
   if (!root) return;
-  const handle = new URLSearchParams(location.search).get("handle");
+  const search = new URLSearchParams(location.search);
+  const handle = search.get("handle");
   const products = await loadProducts();
   const absolute = products.find((x) => x.handle === ABSOLUTE);
   const orangeRecord = products.find((x) => x.handle === ORANGE_EDITION && x.colors?.includes("orange"));
-  const p = (handle === ORANGE_EDITION && orangeRecord && absolute) || products.find((x) => x.handle === handle) || products[0];
+  const p = (handle === ORANGE_EDITION && orangeRecord && absolute) || products.find((x) => x.handle === handle);
   if (!p) {
     root.innerHTML = `<div class="pinfo"><h1>Product unavailable</h1><p>This design is not currently live.</p><a class="back" href="index.html#shop">← Back to all designs</a></div>`;
     return;
@@ -113,14 +121,16 @@ async function renderProduct() {
   const baseSizes = Array.isArray(p.sizes) ? p.sizes : [];
   const sizes = grouped ? [...new Set([...baseSizes, ...(orange.sizes || [])])] : baseSizes;
   const images = Array.isArray(p.images) ? p.images : [];
-  document.title = p.title + " — " + STORE_CONFIG.storeName;
   if (window.PCAnalytics) PCAnalytics.track("product_view", { productId: p.handle, productTitle: p.title });
 
   const isThendi = p.handle === "thendi";
   const isBlueTick = p.handle === "blue-tick";
   const openOrange = grouped && handle === ORANGE_EDITION;
   const initialColor = openOrange ? "orange" : (isThendi || (p.handle === ABSOLUTE && absoluteWhitePhoto(p))) && colors.includes("white") ? "white" : colors[0] || "";
-  const state = { type: openOrange ? orangeTypes[0] : p.types[0], color: initialColor, size: "M", imgIndex: 0 };
+  const color = colors.includes(search.get("color")) ? search.get("color") : initialColor;
+  const allowedTypes = grouped && color === "orange" ? orangeTypes : p.types;
+  const type = allowedTypes.includes(search.get("type")) ? search.get("type") : allowedTypes[0];
+  const state = { type, color, size: search.get("size") || "M", imgIndex: 0 };
   const selectedProduct = () => grouped && state.color === "orange" ? orange : p;
   const selectedSizes = () => grouped && state.color === "orange" && orange.sizes?.length ? orange.sizes : baseSizes;
   if (!selectedSizes().includes(state.size)) state.size = selectedSizes()[0] || "";

@@ -62,3 +62,19 @@ dialog::backdrop{background:#2e150ab8}dialog h2{font:400 19px/1.35 Bungee,system
  .shop{padding-bottom:41px}.page-end{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+
+.gallery-dots,.gallery-status{display:none}
+@media(max-width:670px){
+ .card{position:relative;transform:none;transform-origin:center;transition:box-shadow .24s ease,transform .24s ease,border-color .24s ease}
+ .card:hover{transform:none;box-shadow:0 4px 12px #66340c22}
+ .card.card-featured,.card:focus-visible{z-index:1;transform:translateY(-4px) scale(1.02);border-color:#fff0aa;box-shadow:0 0 0 2px #ffe29bba,0 0 24px 5px #ff77009c,0 9px 22px #8c390a4d}
+ .card.has-gallery img{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-drag:none}
+ .gallery-dots{display:flex;pointer-events:none;gap:4px;align-items:center;align-self:flex-end;position:absolute;right:17px;bottom:83px;padding:6px 7px;border-radius:12px;background:#2b1b0ebb}
+ .gallery-dots i{width:5px;height:5px;border-radius:6px;background:#fff9}
+ .gallery-dots i.current{width:12px;background:#ffc561}
+ .gallery-status{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media(max-width:670px) and (prefers-reduced-motion:reduce){
+ .card{transition:none}
+ .card.card-featured,.card:focus-visible{transform:none}
+}

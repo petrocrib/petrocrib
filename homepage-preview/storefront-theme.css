@@ -1,0 +1,43 @@
+/* Shared shell for the public storefront design preview. */
+body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);background:linear-gradient(180deg,#ffac25 0,#ffc656 195px,#ffbf61 48%,#ef913d 100%);text-transform:none}
+.secondary h1,.secondary h2,.secondary h3{color:var(--ink)}
+.secondary .site-head,.secondary .footer-columns h2,.secondary .footer-bottom p,.secondary .label,.secondary .back{text-transform:uppercase}
+.secondary-masthead{position:relative;background:linear-gradient(180deg,#ff9c2380 4%,transparent 46%,#ffb541 100%),url("chitram-desktop.webp") center top / cover no-repeat;background-size:100% 100%,100% auto;min-height:96px}
+.secondary .site-head{min-height:79px}
+.secondary .footer-columns p,.secondary .footer-columns a,.secondary .footer-bottom p{text-transform:none}
+.secondary .footer-columns h2>a{text-transform:uppercase}
+.secondary .footer-bottom .notice{border:0;padding:0;background:transparent}
+.secondary .footer-brand img,.secondary .logo img{width:100%;max-width:185px}
+.secondary .footer-brand img{width:151px}
+.secondary .brand-footer-flow{background:linear-gradient(180deg,transparent 0%,#f6a345 27%,#ffc66d 70%,#e9aa52 100%)}
+.secondary .gallery .main,.secondary .related-card,.secondary .cp-panel{border-color:#8b4d2255;background:#fff0cc}
+.secondary .gallery .main{box-shadow:0 6px 22px #6835091f}
+.secondary .related-card{background:linear-gradient(#ffdc9e,#ffb659);color:var(--ink)}
+.secondary .related-photo{background:#ffd48c}
+.secondary .opt-group .label,.secondary .order-note,.secondary .desc,.secondary .policy-body p,.secondary .policy-body li,.secondary .contact-body p{color:#472c1b}
+.secondary .pill{min-height:44px;background:#fff2d874;border-color:#8b4d226e;color:var(--ink)}
+.secondary .pill.on,.secondary .btn{background:#2b1b0e;border-color:#2b1b0e;color:#fff0cc}
+.secondary .pill.on:hover,.secondary .btn:hover{background:#4b2a12;color:#fff2d5}
+.secondary .buy-row .btn.secondary{background:#fff2d8;color:#32200f}
+.secondary .order-note a,.secondary .contact-body a:not(.back):not(.contact-mail){text-decoration:underline;text-underline-offset:3px}
+.secondary .size-guide,.secondary .size-guide th,.secondary .size-guide td{background:#fff1cf;color:#3c2514;border-color:#8b4d2244}
+.secondary .size-guide .sg-label{color:#3c2514}
+.secondary .contact-body,.secondary .policy-body{font:500 15px/1.72 system-ui,sans-serif}
+.secondary .contact-mail{background:#2b1b0e;color:#fff0cc;max-width:100%;overflow-wrap:anywhere}
+.secondary .preview-note{font:600 13px/1.55 system-ui,sans-serif}
+.secondary .cp-checkout-top,.secondary .cp-summary-card,.secondary .cp-marketing-optin{background:#ffe2ad;border-color:#8b4d2244}
+.secondary .cp-field input,.secondary .cp-field textarea{background:#fff5de;color:#4c301e;border-color:#9f73465f;opacity:1}
+.secondary .cp-field input::placeholder,.secondary .cp-field textarea::placeholder{color:#6b4834}
+.secondary .cp-field-error:empty{display:none}
+.secondary .cp-pay:disabled{opacity:.66;cursor:not-allowed}
+.secondary .cp-progress .on b,.secondary .cp-step{background:#473018;color:#fff2d5}
+.secondary .cp-thumb{background:#ffd494;border-color:#8b4d2255}
+.secondary .cp-line-price{font-weight:700}
+.secondary .cp-panel-head,.secondary .cp-section+.cp-section,.secondary .cp-item,.secondary .cp-summary-total{border-color:#8b4d224b}
+.secondary .cp-progress i{background:#8b4d226b}
+.secondary .cp-qty,.secondary .cp-empty-mark{border-color:#8b4d2277}
+.secondary .cp-payment-secure{font-size:14px}
+.secondary .gallery .main img:not([src]){visibility:hidden}
+.secondary .footer-columns,.secondary .footer-bottom{line-height:1.5}
+@media(max-width:670px){.secondary-masthead{min-height:91px}.secondary .site-head{min-height:76px}.secondary .site-head .logo img{width:100%}.secondary .policy-body,.secondary .contact-body{padding-top:36px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

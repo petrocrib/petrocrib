@@ -40,9 +40,21 @@ body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);ba
 .secondary .gallery .main img:not([src]){visibility:hidden}
 .secondary .footer-columns,.secondary .footer-bottom{line-height:1.5}
 @media(max-width:670px){
-  /* Keep the Chitram character artwork on the home scene, not in mobile page headers. */
-  .secondary-masthead{min-height:91px;background:linear-gradient(180deg,#f39524 0%,#ffac25 100%)}
-  .secondary .site-head{min-height:76px}
+  /* Feather two sky-only crops from Chitram into the continuous page gradient. */
+  .secondary-masthead{min-height:91px;background:linear-gradient(180deg,#eb841e66 0%,#eb841e00 100%)}
+  .secondary-masthead::before,.secondary-masthead::after{
+    content:"";position:absolute;pointer-events:none;background-image:url("chitram-desktop.webp");
+    background-repeat:no-repeat;mask-image:radial-gradient(ellipse at center,#000 32%,#000c 53%,transparent 73%);
+  }
+  .secondary-masthead::before{
+    width:168px;height:54px;top:12px;left:50%;transform:translateX(-37%);
+    background-size:784px auto;background-position:-545px -70px;opacity:.84;
+  }
+  .secondary-masthead::after{
+    width:105px;height:36px;top:67px;left:14%;
+    background-size:630px auto;background-position:-94px -62px;opacity:.64;
+  }
+  .secondary .site-head{min-height:76px;z-index:2}
   .secondary .site-head .logo img{width:100%}
   .secondary .policy-body,.secondary .contact-body{padding-top:36px}
 }

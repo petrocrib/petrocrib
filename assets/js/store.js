@@ -34,10 +34,19 @@ async function loadProducts() {
   return productsPromise;
 }
 
+function chitramImage(value) {
+  if (!value) return "";
+  try {
+    const url = new URL(value, location.origin);
+    if (url.origin === location.origin && url.pathname.startsWith("/assets/")) return url.pathname + url.search;
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
+  } catch { return ""; }
+}
 async function renderGrid() {
   const grid = document.getElementById("grid");
   if (!grid) return;
-  const products = await loadProducts();
+  let products;
+  try { products = await loadProducts(); } catch { return; }
   const track = document.getElementById("marqueeTrack");
   if (track) {
     const phrases = ["WEAR THE DIALOGUE", "MEME MERCH", "PETROCRIB"];
@@ -50,15 +59,24 @@ async function renderGrid() {
   }
   const featured = ["ezhutachan", "absolute-ezhutachan", "blue-tick", "thendi", "better-call-thekumootil", "sagar-alias-jacky", "thakida-thakida-christy-regular-tee"].map((handle) => products.find((p) => p.handle === handle)).filter(Boolean);
   const shopProducts = [...featured, ...products.filter((p) => !featured.includes(p) && (p.handle !== ORANGE_EDITION || !products.some((x) => x.handle === ABSOLUTE)))];
-  grid.innerHTML = shopProducts.map((p) => {
+  const galleryPhotos = Object.create(null);
+  grid.innerHTML = shopProducts.map((p, index) => {
     const priceLabel = money(p.minPrice);
     const img = p.handle === "thendi" ? THENDI_GALLERY.white.src : (p.handle === ABSOLUTE && absoluteWhitePhoto(p)) || (p.images || [])[0] || "";
+    galleryPhotos[p.handle] = [
+      ...(p.handle === "thendi" ? [THENDI_GALLERY.black.src, THENDI_GALLERY.duo.src] : []),
+      ...(p.handle === "blue-tick" ? BLUE_TICK_PHOTOS.map(photo => photo.src) : []),
+      ...(p.images || []),
+      ...(p.handle === ABSOLUTE ? products.find(x => x.handle === ORANGE_EDITION)?.images || [] : []),
+    ].map(chitramImage).filter(Boolean);
+    const cover = chitramImage(img);
     return `
-      <a class="card" href="product.html?handle=${encodeURIComponent(p.handle)}">
-        <div class="thumb"><img loading="lazy" src="${img}" alt="${escapeHtml(p.title)}"></div>
-        <div class="meta"><h3>${escapeHtml(p.title)}</h3><div class="price">${priceLabel}</div></div>
+      <a class="card" data-handle="${escapeHtml(p.handle)}" href="product.html?handle=${encodeURIComponent(p.handle)}">
+        ${cover ? `<img loading="${index < 4 ? "eager" : "lazy"}" width="540" height="574" decoding="async" src="${escapeHtml(cover)}" alt="${escapeHtml(p.title)}">` : ""}
+        <span class="card-label"><span class="card-title">${escapeHtml(p.title)}</span><span class="card-price">${priceLabel}</span></span>
       </a>`;
   }).join("");
+  window.initChitramCards?.(grid, galleryPhotos);
 }
 
 const SIZE_GUIDES = {
@@ -175,7 +193,7 @@ async function renderProduct() {
 
   root.innerHTML = `
     <div class="gallery">
-      <div class="main"><img id="mainImg" src="${escapeHtml(views[0]?.src || "")}" alt="${escapeHtml(views[0]?.alt || p.title)}" fetchpriority="high" ${views[0]?.mockup ? `width="${isBlueTick ? 960 : 1122}" height="${isBlueTick ? 1200 : 1402}" class="mockup"` : ""}></div>
+      <div class="main product-photo-window" role="group" aria-label="Product photos"><img draggable="false" id="mainImg" src="${escapeHtml(views[0]?.src || "")}" alt="${escapeHtml(views[0]?.alt || p.title)}" fetchpriority="high" ${views[0]?.mockup ? `width="${isBlueTick ? 960 : 1122}" height="${isBlueTick ? 1200 : 1402}" class="mockup"` : ""}></div>
       <div class="thumbs" id="thumbs">${thumbnailMarkup()}</div>
     </div>
     <div class="pinfo">
@@ -242,6 +260,7 @@ async function renderProduct() {
   function showView(index) {
     const view = views[index];
     if (!view) return;
+    state.imgIndex = index;
     const isMockup = Boolean(view.mockup);
     mainImg.src = view.src;
     mainImg.alt = view.alt;
@@ -263,6 +282,34 @@ async function renderProduct() {
     const thumb = event.target.closest("button[data-i]");
     if (thumb) showView(Number(thumb.dataset.i));
   });
+ const photoWindow=root.querySelector(".product-photo-window");
+ if(views.length>1){
+  photoWindow.tabIndex=0;
+  photoWindow.setAttribute("aria-description","Swipe or use the left and right arrow keys to view photos.");
+  let gesture=null;
+  const step=direction=>{
+   const next=Math.max(0,Math.min(views.length-1,state.imgIndex+direction));
+   if(next!==state.imgIndex)showView(next);
+  };
+  photoWindow.addEventListener("pointerdown",event=>{
+   if(!event.isPrimary||event.button!==0)return;
+   gesture={id:event.pointerId,x:event.clientX,y:event.clientY};
+   photoWindow.setPointerCapture(event.pointerId);
+  });
+  photoWindow.addEventListener("pointerup",event=>{
+   if(gesture?.id!==event.pointerId)return;
+   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+   gesture=null;
+   if(Math.abs(dx)>=32&&Math.abs(dx)>Math.abs(dy)*1.3)step(dx<0?1:-1);
+  });
+  photoWindow.addEventListener("pointercancel",()=>{gesture=null});
+  photoWindow.addEventListener("lostpointercapture",()=>{gesture=null});
+  photoWindow.addEventListener("keydown",event=>{
+   if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
+   event.preventDefault();
+   step(event.key==="ArrowLeft"?-1:1);
+  });
+ }
   const addBtn = document.getElementById("addBtn");
   const cartOn = !!(STORE_CONFIG.WORKER_URL && window.Cart);
   if (!cartOn && addBtn) addBtn.style.display = "none";

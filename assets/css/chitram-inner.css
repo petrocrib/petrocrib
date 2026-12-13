@@ -1,0 +1,127 @@
+/* Shared shell for the Chitram storefront. */
+body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);background:linear-gradient(180deg,#ffac25 0,#ffc656 195px,#ffbf61 48%,#ef913d 100%);text-transform:none}
+.secondary h1,.secondary h2,.secondary h3{color:var(--ink)}
+.secondary .site-head,.secondary .footer-columns h2,.secondary .footer-bottom p,.secondary .label,.secondary .back{text-transform:uppercase}
+.secondary-masthead{position:relative;background:linear-gradient(180deg,#ff9c2380 4%,transparent 46%,#ffb541 100%),url("../img/chitram/chitram-desktop.webp") center top / cover no-repeat;background-size:100% 100%,100% auto;min-height:96px}
+.secondary .site-head{min-height:79px}
+.secondary .footer-columns p,.secondary .footer-columns a,.secondary .footer-bottom p{text-transform:none}
+.secondary .footer-columns h2>a{text-transform:uppercase}
+.secondary .footer-bottom .notice{border:0;padding:0;background:transparent}
+.secondary .footer-brand img,.secondary .logo img{width:100%;max-width:185px}
+.secondary .footer-brand img{width:151px}
+.secondary .brand-footer-flow{background:linear-gradient(180deg,transparent 0%,#f6a345 27%,#ffc66d 70%,#e9aa52 100%)}
+.secondary .gallery .main,.secondary .related-card,.secondary .cp-panel{border-color:#8b4d2255;background:#fff0cc}
+.secondary .gallery .main{box-shadow:0 6px 22px #6835091f}
+.secondary .related-card{background:linear-gradient(#ffdc9e,#ffb659);color:var(--ink)}
+.secondary .related-photo{background:#ffd48c}
+.secondary .opt-group .label,.secondary .order-note,.secondary .desc,.secondary .policy-body p,.secondary .policy-body li,.secondary .contact-body p{color:#472c1b}
+.secondary .pill{min-height:44px;background:#fff2d874;border-color:#8b4d226e;color:var(--ink)}
+.secondary .pill.on,.secondary .btn{background:#2b1b0e;border-color:#2b1b0e;color:#fff0cc}
+.secondary .pill.on:hover,.secondary .btn:hover{background:#4b2a12;color:#fff2d5}
+.secondary .buy-row .btn.secondary{background:#fff2d8;color:#32200f}
+.secondary .order-note a,.secondary .contact-body a:not(.back):not(.contact-mail){text-decoration:underline;text-underline-offset:3px}
+.secondary .size-guide,.secondary .size-guide th,.secondary .size-guide td{background:#fff1cf;color:#3c2514;border-color:#8b4d2244}
+.secondary .size-guide .sg-label{color:#3c2514}
+.secondary .contact-body,.secondary .policy-body{font:500 15px/1.72 system-ui,sans-serif}
+.secondary .contact-mail{background:#2b1b0e;color:#fff0cc;max-width:100%;overflow-wrap:anywhere}
+.secondary .preview-note{font:600 13px/1.55 system-ui,sans-serif}
+.secondary .cp-checkout-top,.secondary .cp-summary-card,.secondary .cp-marketing-optin{background:#ffe2ad;border-color:#8b4d2244}
+.secondary .cp-field input,.secondary .cp-field textarea{background:#fff5de;color:#4c301e;border-color:#9f73465f;opacity:1}
+.secondary .cp-field input::placeholder,.secondary .cp-field textarea::placeholder{color:#6b4834}
+.secondary .cp-field-error:empty{display:none}
+.secondary .cp-pay:disabled{opacity:.66;cursor:not-allowed}
+.secondary .cp-progress .on b,.secondary .cp-step{background:#473018;color:#fff2d5}
+.secondary .cp-thumb{background:#ffd494;border-color:#8b4d2255}
+.secondary .cp-line-price{font-weight:700}
+.secondary .cp-panel-head,.secondary .cp-section+.cp-section,.secondary .cp-item,.secondary .cp-summary-total{border-color:#8b4d224b}
+.secondary .cp-progress i{background:#8b4d226b}
+.secondary .cp-qty,.secondary .cp-empty-mark{border-color:#8b4d2277}
+.secondary .cp-payment-secure{font-size:14px}
+.secondary .gallery .main img:not([src]){visibility:hidden}
+.secondary .footer-columns,.secondary .footer-bottom{line-height:1.5}
+@media(max-width:670px){
+  /* One continuous strip of original sky, with the crop ending above the characters. */
+  .secondary-masthead{min-height:91px;background:none}
+  .secondary-masthead::before{
+    content:"";position:absolute;inset:0 0 auto;height:102px;pointer-events:none;
+    background:url("../img/chitram/chitram-desktop.webp") 51% -13px / 784px auto no-repeat;
+    mask-image:linear-gradient(#000 0 53%,#000e 66%,transparent 100%);
+  }
+  .secondary .site-head{min-height:76px;z-index:2}
+  .secondary .site-head .logo img{width:100%}
+  .secondary .policy-body,.secondary .contact-body{padding-top:36px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Product loading state. Each petal fills once; fast pages never wait for it. */
+.product-loading{grid-column:1/-1;display:grid;place-items:center;min-height:180px}
+.product-loading svg{display:block;width:74px;height:74px;overflow:visible}
+.product-loading__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.product-loading .petal,.product-loading circle:first-of-type{fill:none;stroke:#16130f;stroke-width:1.8}
+.product-loading circle:not(:first-of-type){fill:#16130f}
+@media(prefers-reduced-motion:no-preference){
+ .product-loading .petal{stroke-dasharray:82;animation:petrocrib-grow-petal 180ms ease-out both;animation-delay:var(--petal-delay,0ms)}
+ .product-loading .petal:nth-child(2){--petal-delay:60ms}
+ .product-loading .petal:nth-child(3){--petal-delay:120ms}
+ .product-loading .petal:nth-child(4){--petal-delay:180ms}
+ .product-loading .petal:nth-child(5){--petal-delay:240ms}
+ .product-loading .petal:nth-child(6){--petal-delay:300ms}
+ .product-loading .petal:nth-child(7){--petal-delay:360ms}
+ .product-loading .petal:nth-child(8){--petal-delay:420ms}
+ .product-loading .petal:nth-child(9){--petal-delay:480ms}
+ .product-loading .petal:nth-child(10){--petal-delay:540ms}
+}
+@keyframes petrocrib-grow-petal{from{opacity:0;stroke-dashoffset:82}to{opacity:1;stroke-dashoffset:0}}
+
+/* Product details and size guide on the sunset storefront. */
+.secondary .product-layout,.secondary .product-layout > *{min-width:0}
+.secondary .pinfo .price{color:#291707;font:850 clamp(33px,4.4vw,43px)/1.08 system-ui,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:0 0 24px}
+.secondary .product-page .buy-row .btn.secondary{background:#ed9c59;border-color:#70411d;color:#2b190d}
+.secondary .product-page .buy-row .btn.secondary:hover{background:#dc8646;color:#281508}
+.secondary .product-page .size-guide{width:min(100%,520px);margin:26px auto 0;overflow:hidden;border:1px solid #925825;border-radius:19px;background:#f6cb8a;box-shadow:0 5px 14px #70380f19}
+.secondary .product-page .sg-label{padding:13px 7px 12px;margin:0;background:#9b502c;color:#fff1d3;font:400 clamp(12px,1.9vw,14px)/1.4 Bungee,system-ui,sans-serif;text-align:center}
+.secondary .product-page .size-guide table{border:0;border-radius:0;overflow:visible;border-collapse:collapse;table-layout:fixed}
+.secondary .product-page .size-guide th,.secondary .product-page .size-guide td{border:0;border-bottom:1px solid #a468303b;color:#301c10;text-align:center;font:600 13px/1.25 system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:10px 3px}
+.secondary .product-page .size-guide th{background:#e8ae66;font-size:clamp(10px,2.85vw,13px);font-weight:750}
+.secondary .product-page .size-guide td{background:#f8d599}
+.secondary .product-page .size-guide tr:nth-child(even) td{background:#f1c481}
+.secondary .product-page .size-guide td:first-child{font-weight:800}
+.secondary .product-page .size-guide tbody tr:last-child td{border-bottom:0}
+.secondary .product-page .related-designs{padding-bottom:24px}
+.secondary .product-page .related-card{border-color:#945526;border-radius:15px;background:#f6ce9b;box-shadow:0 4px 12px #70380f25;text-align:center}
+.secondary .product-page .related-card strong{display:grid;place-items:center;min-height:54px;padding:8px;border-top:1px solid #94552669;color:#342013}
+.secondary .product-page .related-card:hover{border-color:#5f391d;background:#ffddae}
+.secondary .product-page + .brand-footer-flow .footer-columns{padding-top:23px}
+.secondary .product-page + .brand-footer-flow .footer-brand{row-gap:16px}
+@media(max-width:860px){
+ .secondary .product-page .product-layout{grid-template-columns:minmax(0,1fr)}
+ .secondary .product-page .pinfo,.secondary .product-page .order-note,.secondary .product-page .desc{text-align:center}
+ .secondary .product-page .thumbs,.secondary .product-page .pills,.secondary .product-page .buy-row{justify-content:center}
+ .secondary .product-page .opt-group .label{text-align:center}
+ .secondary .product-page .pills{gap:8px}
+ .secondary .product-page .pill{max-width:100%;padding-inline:clamp(9px,2.75vw,14px)}
+ .secondary .product-page .order-note{border-left:0;padding:0 8px}
+ .secondary .product-page .desc{max-width:47ch;margin-inline:auto}
+}
+
+/* Allow normal page scrolling and pinch zoom while the main photo accepts sideways swipes. */
+.secondary .product-photo-window{touch-action:pan-y pinch-zoom}
+.secondary .product-photo-window img{user-select:none;-webkit-user-drag:none}
+.secondary .product-page + .brand-footer-flow nav[aria-labelledby="footer-policies"]{grid-column:1/-1;width:min(100%,430px);justify-self:center}
+
+/* Legibility for the real checkout, including validation and post-payment states. */
+.secondary .cart-page-main{color:#321d10}
+.secondary .cp-panel-head p,.secondary .cp-panel-head>span,.secondary .cp-item-var,.secondary .cp-unit,
+.secondary .cp-remove,.secondary .cp-checkout-kicker,.secondary .cart-page-kicker,
+.secondary .cp-section-title-row p,.secondary .cp-field label,.secondary .cp-progress,
+.secondary .cp-summary-row,.secondary .cp-payment-methods,.secondary .cp-payment-copy,
+.secondary .cp-marketing-optin small,.secondary .cp-empty p,.secondary .cp-success>p,
+.secondary .cp-success-ref span,.secondary .cp-next-row{color:#59391f}
+.secondary .cp-progress span.on,.secondary .cp-summary-row strong,.secondary .cp-summary-total strong,
+.secondary .cp-line-price,.secondary .cp-marketing-optin b,.secondary .cp-payment-secure{color:#2b1b0e}
+.secondary .cp-field input:focus,.secondary .cp-field textarea:focus{background:#fff5de;color:#321d10;border-color:#81532c;box-shadow:0 0 0 2px #81532c46}
+.secondary .cp-field.has-error :is(input,textarea),.secondary .cp-field-error{border-color:#a32a20;color:#8a1d13}
+.secondary .cp-success,.secondary .cp-success-details{background:#ffe2ad;border-color:#8b4d224b}
+.secondary .cp-success-details,.secondary .cp-success-ref{border-color:#8b4d224b}
+.secondary .cp-pay:disabled{opacity:.67}
+.secondary .product-page .pill:disabled{opacity:.52;cursor:not-allowed}

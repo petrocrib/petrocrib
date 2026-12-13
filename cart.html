@@ -12,17 +12,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bayon&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=20260820-4">
 <link rel="stylesheet" href="assets/css/cart-page.css?v=20261213-2">
+<link rel="stylesheet" href="/assets/css/chitram-storefront.css?v=1">
+<link rel="stylesheet" href="/assets/css/chitram-inner.css?v=1">
 </head>
-<body>
-<header class="site-header">
-  <div class="wrap">
-    <a class="logo" href="index.html"><img class="logo-img" src="assets/img/logo.png" alt="Petrocrib"></a>
-    <nav class="nav">
-      <a href="index.html#shop">Shop</a>
-      <a href="contact.html">Contact<span class="hm"> us</span></a>
-    </nav>
-  </div>
-</header>
+<body class="secondary">
+<div class="secondary-masthead"><header class="wrap site-head">
+  <details class="mobile-menu"><summary aria-label="Menu"><span></span><span></span></summary><nav aria-label="Mobile"><a href="/index.html#shop">Shop</a><a href="/index.html#about">About</a><a href="contact.html">Contact</a></nav></details>
+  <a class="logo" href="/index.html" aria-label="Petrocrib homepage"><img src="/assets/img/logo.png" width="477" height="121" alt="Petrocrib"></a>
+  <nav class="desktop-menu" aria-label="Main"><a href="/index.html#shop">Shop</a><a href="/index.html#about">About</a><a href="contact.html">Contact</a></nav>
+  <a class="bag cart-link" href="/cart.html" aria-label="Cart" aria-current="page"><svg aria-hidden="true" width="25" height="26" viewBox="0 0 25 26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h17l1 14H3z"/><path d="M8 10V7a4.5 4.5 0 0 1 9 0v3"/></svg><span class="bag-label">Cart</span><span class="cart-count" id="cartCount" aria-label="Items in cart">0</span></a>
+ </header></div>
 
 <main class="cart-page-main">
   <div class="wrap">
@@ -67,18 +66,33 @@
   </div>
 </main>
 
-<footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="f-col"><img class="f-logo" src="assets/img/logo.png" alt="Petrocrib"><p>Setting the standard for meme culture tees in Kerala.</p></div>
-    <div class="f-col"><h3>Need help?</h3><a href="contact.html">Contact us</a><a href="policies.html#shipping">Shipping policy</a></div>
-    <div class="f-col"><h3>Policies</h3><a href="policies.html#privacy">Privacy policy</a><a href="policies.html#refunds">Cancellations &amp; refunds</a><a href="policies.html#terms">Terms &amp; conditions</a></div>
+<div class="brand-footer-flow"><footer class="store-footer" id="store-footer">
+  <div class="wrap footer-columns">
+    <section class="footer-brand">
+      <a href="/" aria-label="Petrocrib homepage"><img src="/assets/img/logo.png" alt="Petrocrib" width="477" height="121" loading="lazy"></a>
+      <p>Setting the standard for meme culture tees in Kerala.</p>
+      <a class="footer-instagram" href="https://www.instagram.com/petrocrib_/" aria-label="Petrocrib on Instagram"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg> Instagram</a>
+    </section>
+    <section aria-labelledby="footer-contact"><h2 id="footer-contact"><a href="contact.html">Contact us</a></h2>
+      <a href="mailto:petrocrib@gmail.com">petrocrib@gmail.com</a>
+      <a href="tel:+918129477575">+91 81294 77575</a>
+      <p>Chengannur, Alappuzha</p>
+    </section>
+    <nav aria-labelledby="footer-policies"><h2 id="footer-policies">Policies</h2>
+      <a href="policies.html#privacy">Privacy policy</a>
+      <a href="policies.html#terms">Terms &amp; conditions</a>
+      <a href="policies.html#shipping">Shipping policy</a>
+      <a href="policies.html#refunds">Cancellations &amp; refunds</a>
+    </nav>
   </div>
-  <div class="wrap f-bottom">
-    <p>© PETROCRIB. All designs are ours. All dialogues are eternal.</p>
-    <p class="pay-note">Payments secured by Razorpay — UPI · Cards · Netbanking</p>
-    <div id="gcr-badge" style="margin-top: 10px;"></div>
+  <div class="wrap footer-bottom">
+    <p>© PETROCRIB</p>
+    <p>All designs are ours. All dialogues are eternal.</p>
+    <p>Payments secured by Razorpay · UPI · Cards · Netbanking</p>
   </div>
-</footer>
+  <div id="gcr-badge"></div>
+  <div class="footer-garden" aria-hidden="true"></div>
+</footer></div>
 <script src="config.js"></script>
 <script src="assets/js/analytics.js"></script>
 <script src="products.js"></script>
@@ -100,5 +114,7 @@
   };
 </script>
 <script src="https://apis.google.com/js/platform.js?onload=renderBadge" async defer></script>
+<script defer src="/assets/js/chitram-shell.js?v=1"></script>
+<script defer src="/assets/js/chitram-music.js?v=1"></script>
 </body>
 </html>

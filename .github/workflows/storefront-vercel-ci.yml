@@ -6,6 +6,10 @@ on:
     paths:
       - 'index.html'
       - 'product.html'
+      - 'cart.html'
+      - 'lib/store-seo.mjs'
+      - 'api/seo.mjs'
+      - 'test/storefront-layout.test.mjs'
       - 'contact.html'
       - 'policies.html'
       - 'config.js'
@@ -20,6 +24,10 @@ on:
     paths:
       - 'index.html'
       - 'product.html'
+      - 'cart.html'
+      - 'lib/store-seo.mjs'
+      - 'api/seo.mjs'
+      - 'test/storefront-layout.test.mjs'
       - 'contact.html'
       - 'policies.html'
       - 'config.js'
@@ -39,4 +47,4 @@ jobs:
         with:
           node-version: 20
       - run: npm run build
-      - run: test -f dist/index.html && test -f dist/product.html && test -f dist/assets/css/style.css && test -f dist/assets/js/cart.js
+      - run: node --test test/storefront-layout.test.mjs

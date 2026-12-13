@@ -10,58 +10,68 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bayon&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bayon&family=Oswald:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=20260820-3">
+<link rel="stylesheet" href="/assets/css/chitram-storefront.css?v=1">
 </head>
-<body>
-
-<header class="site-header">
-  <div class="wrap">
-    <a class="logo" href="index.html"><img class="logo-img" src="assets/img/logo.png" alt="Petrocrib"></a>
-    <nav class="nav">
-      <a href="#shop">Shop</a>
-      <a href="#about">About</a>
-      <a href="contact.html">Contact<span class="hm"> us</span></a>
+<body class="chitram-home">
+<a class="skip" href="#shop">Skip to products</a>
+<div class="scene">
+ <div class="scene-art" aria-hidden="true"><picture><source media="(max-width:670px)" srcset="/assets/img/chitram/chitram-mobile-detail.webp"><img src="/assets/img/chitram/chitram-desktop.webp" width="1400" height="1023" alt="" fetchpriority="high"></picture><span class="art-bee art-bee-near"></span><span class="art-bee art-bee-far"></span></div>
+ <header class="wrap site-head">
+  <details class="mobile-menu"><summary aria-label="Menu"><span></span><span></span></summary><nav aria-label="Mobile"><a href="#shop">Shop</a><a href="#about">About</a><a href="contact.html">Contact</a></nav></details>
+  <a class="logo" href="/" aria-label="Petrocrib homepage"><img src="/assets/img/logo.png" width="477" height="121" alt="Petrocrib"></a>
+  <nav class="desktop-menu" aria-label="Main"><a href="#shop">Shop</a><a href="#about">About</a><a href="contact.html">Contact</a></nav>
+  <a class="bag cart-link" href="/cart.html" aria-label="Cart"><svg aria-hidden="true" width="25" height="26" viewBox="0 0 25 26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h17l1 14H3z"/><path d="M8 10V7a4.5 4.5 0 0 1 9 0v3"/></svg><span class="bag-label">Cart</span><span class="cart-count" id="cartCount" aria-label="Items in cart">0</span></a>
+ </header>
+ <section class="wrap campaign-hero" aria-labelledby="hero-title"><h1 id="hero-title">Wear the <br>dialogue</h1></section>
+</div>
+<main class="wrap shop" id="shop"><h2>All designs</h2><div class="grid" id="grid"></div></main>
+<section class="store-promises" aria-label="Shopping at Petrocrib"><div class="wrap promise-grid">
+  <div class="promise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.5 14.6c2.4.2 4.2 1.6 4.9 4.4"/></svg><h3>1K+ Customers</h3><p>Certified members of the crib across Kerala &amp; beyond.</p></div>
+  <div class="promise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l2.5 2.5"/></svg><h3>7 Day Return</h3><p>Damaged or defective? We replace it, no drama.</p></div>
+  <div class="promise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 7h12v9h-12z"/><path d="M13.5 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><h3>All India Free Delivery</h3><p>Free shipping on every order, anywhere in India.</p></div>
+</div></section>
+<div class="brand-footer-flow">
+<section class="wrap brand-story" id="about" aria-labelledby="about-title"><div class="story-inner"><h2 id="about-title">About Petrocrib</h2><p>Born in Kerala, built on dialogues. Petrocrib started with a simple idea: the scenes and dialogues we grew up quoting deserve more than forwarded stickers. They deserve to be worn. Every design begins as a moment we all know by heart, reimagined as art you can pull over your head and walk out in.</p><p>We print on quality fabric in regular, oversized and hoodie fits, ship free across India, and drop new designs whenever the culture demands it. This isn't fast fashion. It's a love letter to Malayalam cinema and internet culture, one tee at a time. Wear the dialogue. Set the standard.</p></div></section>
+<footer class="store-footer" id="contact">
+  <div class="wrap footer-columns">
+    <section class="footer-brand">
+      <a href="/" aria-label="Petrocrib homepage"><img src="/assets/img/logo.png" alt="Petrocrib" width="477" height="121" loading="lazy"></a>
+      <p>Setting the standard for meme culture tees in Kerala.</p>
+      <a class="footer-instagram" href="https://www.instagram.com/petrocrib_/" aria-label="Petrocrib on Instagram"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg> Instagram</a>
+    </section>
+    <section aria-labelledby="footer-contact"><h2 id="footer-contact"><a href="contact.html">Contact us</a></h2>
+      <a href="mailto:petrocrib@gmail.com">petrocrib@gmail.com</a>
+      <a href="tel:+918129477575">+91 81294 77575</a>
+      <p>Chengannur, Alappuzha</p>
+    </section>
+    <nav aria-labelledby="footer-policies"><h2 id="footer-policies">Policies</h2>
+      <a href="policies.html#privacy">Privacy policy</a>
+      <a href="policies.html#terms">Terms &amp; conditions</a>
+      <a href="policies.html#shipping">Shipping policy</a>
+      <a href="policies.html#refunds">Cancellations &amp; refunds</a>
     </nav>
   </div>
-</header>
-
-<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
-<section class="hero" id="chitramHero">
-  <a class="hero-art" href="product.html?handle=chitram" aria-label="View the Chitram design">
-    <img src="assets/img/chitram/art.jpg" alt=""><span class="trend-badge">🔥 Trending — tap to view</span>
-  </a>
-  <div class="hero-bees" aria-hidden="true"><img class="cs-bee b2" src="assets/img/chitram/bee.png" alt=""><img class="cs-bee b3" src="assets/img/chitram/bee.png" alt=""></div>
-  <div class="wrap hero-split"><div class="hero-copy"><h1>Wear the dialogue.</h1><p>Meme merch for the certified. Regular tees, oversized fits and hoodies — straight from the scenes you grew up quoting.</p><a class="btn" href="#shop">Shop all designs</a></div></div>
-</section>
-<div class="band-yellow"><main class="wrap" id="shop"><h2 class="section-title">All designs</h2><div class="grid" id="grid"></div></main></div>
-<section class="trust"><div class="wrap trust-grid">
-  <div class="t-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.5 14.6c2.4.2 4.2 1.6 4.9 4.4"/></svg><h3>1K+ Customers</h3><p>Certified members of the crib across Kerala &amp; beyond.</p></div>
-  <div class="t-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l2.5 2.5"/></svg><h3>7 Day Return</h3><p>Damaged or defective? We replace it, no drama.</p></div>
-  <div class="t-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 7h12v9h-12z"/><path d="M13.5 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><h3>All India Free Delivery</h3><p>Free shipping on every order, anywhere in India.</p></div>
-</div></section>
-<section class="about" id="about"><div class="wrap"><h2 class="section-title" style="margin:0 0 6px">About Petrocrib</h2><p>Born in Kerala, built on dialogues. Petrocrib started with a simple idea — the scenes and one-liners we grew up quoting deserve more than forwarded stickers. They deserve to be worn. Every design begins as a moment we all know by heart, reimagined as art you can pull over your head and walk out in.</p><p>We print on quality fabric in regular, oversized and hoodie fits, ship free across India, and drop new designs whenever the culture demands it. This isn't fast fashion — it's a love letter to Malayalam cinema and internet culture, one tee at a time. Wear the dialogue. Set the standard.</p></div></section>
-<footer class="site-footer" id="contact">
-  <div class="wrap footer-grid">
-    <div class="f-col"><img class="f-logo" src="assets/img/logo.png" alt="Petrocrib"><p>Setting the standard for meme culture tees in Kerala.</p><div class="socials"><a id="igLink" href="#" aria-label="Instagram" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a></div></div>
-    <div class="f-col"><h3>Contact us</h3><p id="fEmail"></p><p id="fPhone"></p><p id="fAddress"></p></div>
-    <div class="f-col"><h3>Policies</h3><a href="policies.html#privacy">Privacy policy</a><a href="policies.html#terms">Terms &amp; conditions</a><a href="policies.html#shipping">Shipping policy</a><a href="policies.html#refunds">Cancellations &amp; refunds</a><a href="policies.html#contact">Contact<span class="hm"> us</span></a></div>
+  <div class="wrap footer-bottom">
+    <p>© PETROCRIB</p>
+    <p>All designs are ours. All dialogues are eternal.</p>
+    <p>Payments secured by Razorpay · UPI · Cards · Netbanking</p>
   </div>
-  <div class="wrap f-bottom">
-    <p>© PETROCRIB. All designs are ours. All dialogues are eternal.</p>
-    <p class="pay-note">Payments secured by Razorpay — UPI · Cards · Netbanking</p>
-    <div id="gcr-badge" style="margin-top: 10px;"></div>
-  </div>
+  <div id="gcr-badge"></div>
+  <div class="footer-garden" aria-hidden="true"></div>
 </footer>
+</div>
 <script src="config.js"></script>
 <script src="assets/js/analytics.js"></script>
 <script src="products.js"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="assets/js/cart.js?v=20260820-4"></script>
-<script src="assets/js/store.js?v=20260820-4"></script>
-<script src="assets/js/fx.js"></script>
+<script src="/assets/js/chitram-cards.js?v=1"></script>
+<script src="assets/js/store.js?v=20261213-chitram"></script>
 
-<script src="assets/js/music.js"></script>
+
+
 <script>
   window.renderBadge = function () {
     var badgeContainer = document.getElementById("gcr-badge");
@@ -77,5 +87,7 @@
   };
 </script>
 <script src="https://apis.google.com/js/platform.js?onload=renderBadge" async defer></script>
+<script defer src="/assets/js/chitram-shell.js?v=1"></script>
+<script defer src="/assets/js/chitram-music.js?v=1"></script>
 </body>
 </html>

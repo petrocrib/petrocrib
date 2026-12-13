@@ -207,3 +207,12 @@ export async function sendOrderShippedEmail(order: ShippedEmailDetails): Promise
 
   await deliverEmail(order.customerEmail || "", subject, emailShell(subject, content, BLACK), text);
 }
+
+export async function sendOrderTrackingCode(to: string, code: string, challengeId: string) {
+  const subject = "PETROCRIB | Your order tracking code";
+  const body = "<p>Your order tracking code is:</p><p style=\"font-size:28px;letter-spacing:.15em\"><strong>" +
+    escapeHtml(code) + "</strong></p><p>Enter it on Petrocrib within 10 minutes. If you didn’t request it, ignore this email.</p>";
+  return deliverEmail(to, subject, emailShell(subject, body),
+    "Your Petrocrib order tracking code is " + code + ". It expires in 10 minutes. If you didn’t request it, ignore this email.",
+    "order-tracking-" + challengeId);
+}

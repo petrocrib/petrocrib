@@ -103,3 +103,8 @@ body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);ba
  .secondary .product-page .order-note{border-left:0;padding:0 8px}
  .secondary .product-page .desc{max-width:47ch;margin-inline:auto}
 }
+
+/* Allow normal page scrolling and pinch zoom while the main photo accepts sideways swipes. */
+.secondary .product-photo-window{touch-action:pan-y pinch-zoom}
+.secondary .product-photo-window img{user-select:none;-webkit-user-drag:none}
+.secondary .product-page + .brand-footer-flow nav[aria-labelledby="footer-policies"]{grid-column:1/-1;width:min(100%,430px);justify-self:center}

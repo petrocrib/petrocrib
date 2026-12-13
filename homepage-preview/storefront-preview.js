@@ -50,7 +50,7 @@ function previewProduct(){
   const rows=regular?[["S",36,26],["M",38,27],["L",40,28],["XL",42,29],["2XL",44,30],["3XL",48,31],["4XL",50,32],["5XL",52,33]]:[["S",44,28,21,8],["M",46,29,22,8.5],["L",48,30,23,9],["XL",50,30,24,9.5],["XXL",52,30.5,25,10]];
   return '<div class="size-guide"><div class="sg-label">'+(regular?'Regular':'Oversized')+' fit · size guide (inches)</div><table><thead><tr><th>Size</th><th>Chest</th><th>Length</th>'+(regular?'':'<th>Shoulder</th><th>Sleeve</th>')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  };
- root.innerHTML='<div class="gallery"><div class="main"><img id="mainImg" alt="" fetchpriority="high"></div><div class="thumbs" id="thumbs"></div></div><div class="pinfo"><h1>'+esc(item.title)+'</h1><div class="price" id="price"></div><div id="variants"></div><div class="buy-row"><button class="btn secondary" type="button" data-buy="add">Add to cart</button><button class="btn" type="button" data-buy="now">Buy now</button></div><p class="order-note" id="preview-cart-note" role="status">Preview cart only. No orders or payments will be placed.</p><div id="size-guide-preview"></div><div class="desc">'+esc(item.description)+'</div><a class="back" href="index.html#shop">← Back to all designs</a></div>';
+ root.innerHTML='<div class="gallery"><div class="main product-photo-window" role="group" aria-label="Product photos"><img id="mainImg" alt="" fetchpriority="high" draggable="false"></div><div class="thumbs" id="thumbs"></div></div><div class="pinfo"><h1>'+esc(item.title)+'</h1><div class="price" id="price"></div><div id="variants"></div><div class="buy-row"><button class="btn secondary" type="button" data-buy="add">Add to cart</button><button class="btn" type="button" data-buy="now">Buy now</button></div><p class="order-note" id="preview-cart-note" role="status">Preview cart only. No orders or payments will be placed.</p><div id="size-guide-preview"></div><div class="desc">'+esc(item.description)+'</div><a class="back" href="index.html#shop">← Back to all designs</a></div>';
  function showPhoto(idx, updateThumbs=false){
   const all=photos();st.photo=idx;
   const image=get("#mainImg");image.src=all[idx];image.alt=item.title+", photo "+(idx+1);
@@ -61,6 +61,34 @@ function previewProduct(){
   get("#price").textContent=dollar(variant().prices[st.type]);
   get("#variants").innerHTML=choices("Clothing type","type",available(),k=>k+" · "+dollar(variant().prices[k]))+choices("Color","color",colors,cap)+choices("Size","size",variant().sizes,x=>x);
   get("#size-guide-preview").innerHTML=sizeGuide();
+ }
+ const photoWindow=root.querySelector(".product-photo-window");
+ if(photos().length>1){
+  photoWindow.tabIndex=0;
+  photoWindow.setAttribute("aria-description","Swipe or use the left and right arrow keys to view photos.");
+  let gesture=null;
+  const step=direction=>{
+   const next=Math.max(0,Math.min(photos().length-1,st.photo+direction));
+   if(next!==st.photo)showPhoto(next);
+  };
+  photoWindow.addEventListener("pointerdown",event=>{
+   if(!event.isPrimary||event.button!==0)return;
+   gesture={id:event.pointerId,x:event.clientX,y:event.clientY};
+   photoWindow.setPointerCapture(event.pointerId);
+  });
+  photoWindow.addEventListener("pointerup",event=>{
+   if(gesture?.id!==event.pointerId)return;
+   const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+   gesture=null;
+   if(Math.abs(dx)>=32&&Math.abs(dx)>Math.abs(dy)*1.3)step(dx<0?1:-1);
+  });
+  photoWindow.addEventListener("pointercancel",()=>{gesture=null});
+  photoWindow.addEventListener("lostpointercapture",()=>{gesture=null});
+  photoWindow.addEventListener("keydown",event=>{
+   if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
+   event.preventDefault();
+   step(event.key==="ArrowLeft"?-1:1);
+  });
  }
  showPhoto(0,true);paint();
  get("#related").hidden=false;

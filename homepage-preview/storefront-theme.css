@@ -40,21 +40,31 @@ body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);ba
 .secondary .gallery .main img:not([src]){visibility:hidden}
 .secondary .footer-columns,.secondary .footer-bottom{line-height:1.5}
 @media(max-width:670px){
-  /* Feather two sky-only crops from Chitram into the continuous page gradient. */
-  .secondary-masthead{min-height:91px;background:linear-gradient(180deg,#eb841e66 0%,#eb841e00 100%)}
-  .secondary-masthead::before,.secondary-masthead::after{
-    content:"";position:absolute;pointer-events:none;background-image:url("chitram-desktop.webp");
-    background-repeat:no-repeat;mask-image:radial-gradient(ellipse at center,#000 32%,#000c 53%,transparent 73%);
+  /* Crop the existing Chitram sky details; the people and field stay off the mobile header. */
+  .secondary-masthead{min-height:91px;background:linear-gradient(180deg,#eb841e55 0%,#eb841e00 100%)}
+  .secondary-masthead::before,.secondary-masthead::after,
+  .secondary .site-head::before,.secondary .site-head::after{
+    content:"";position:absolute;pointer-events:none;background:url("chitram-desktop.webp") no-repeat;
+    mask-image:radial-gradient(ellipse at center,#000 47%,#000e 60%,transparent 75%);
   }
   .secondary-masthead::before{
-    width:168px;height:54px;top:12px;left:50%;transform:translateX(-37%);
-    background-size:784px auto;background-position:-545px -70px;opacity:.84;
+    width:155px;height:48px;top:11px;left:50%;transform:translateX(-31%);
+    background-size:826px auto;background-position:-592px -77px;opacity:.96;
   }
   .secondary-masthead::after{
-    width:105px;height:36px;top:67px;left:14%;
-    background-size:630px auto;background-position:-94px -62px;opacity:.64;
+    width:111px;height:39px;top:66px;left:15%;
+    background-size:784px auto;background-position:-142px -80px;opacity:.90;
   }
   .secondary .site-head{min-height:76px;z-index:2}
+  .secondary .site-head::before,.secondary .site-head::after{z-index:-1}
+  .secondary .site-head::before{
+    width:72px;height:53px;top:3px;left:13%;
+    background-size:896px auto;background-position:-524px -22px;
+  }
+  .secondary .site-head::after{
+    width:51px;height:38px;top:53px;right:13%;
+    background-size:798px auto;background-position:-430px -59px;opacity:.94;
+  }
   .secondary .site-head .logo img{width:100%}
   .secondary .policy-body,.secondary .contact-body{padding-top:36px}
 }
@@ -64,8 +74,10 @@ body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);ba
 .product-loading{grid-column:1/-1;display:grid;place-items:center;min-height:180px}
 .product-loading svg{display:block;width:74px;height:74px;overflow:visible}
 .product-loading__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.product-loading .petal,.product-loading circle:first-of-type{fill:none;stroke:#16130f;stroke-width:1.8}
+.product-loading circle:not(:first-of-type){fill:#16130f}
 @media(prefers-reduced-motion:no-preference){
- .product-loading .petal{animation:petrocrib-grow-petal 150ms ease-out both;animation-delay:var(--petal-delay,0ms)}
+ .product-loading .petal{stroke-dasharray:82;animation:petrocrib-grow-petal 180ms ease-out both;animation-delay:var(--petal-delay,0ms)}
  .product-loading .petal:nth-child(2){--petal-delay:60ms}
  .product-loading .petal:nth-child(3){--petal-delay:120ms}
  .product-loading .petal:nth-child(4){--petal-delay:180ms}
@@ -76,4 +88,4 @@ body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);ba
  .product-loading .petal:nth-child(9){--petal-delay:480ms}
  .product-loading .petal:nth-child(10){--petal-delay:540ms}
 }
-@keyframes petrocrib-grow-petal{from{opacity:0}to{opacity:1}}
+@keyframes petrocrib-grow-petal{from{opacity:0;stroke-dashoffset:82}to{opacity:1;stroke-dashoffset:0}}

@@ -5,7 +5,7 @@
   const ref = $("track-reference"), email = $("track-email"), code = $("track-code"), notice = $("track-notice");
   const resend = $("track-resend"), steps = [...document.querySelectorAll(".track-steps li")];
   const courier = $("track-courier"), shipping = $("track-shipping"), timeline = $("track-timeline");
-  const api = STORE_CONFIG.WORKER_URL + "/order-tracking";
+
   let challengeId = "", timer, busy = false, generation = 0;
   const statuses = {
     PAID: ["Order confirmed", "Your payment is confirmed. We’re getting your order ready.", 0],
@@ -33,12 +33,15 @@
     show(0);
     if (!clear) ref.focus();
   }
+  let demoRequest=false;
   async function post(data) {
-    const response = await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},
-      cache:"no-store",credentials:"omit",body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || "Please try again.");
-    return payload;
+    if (data.action === "request") {
+      demoRequest = data.reference === "PC-2026-00001" && data.email.toLowerCase() === "demo@example.com";
+      return {challengeId:"sample"};
+    }
+    if (!demoRequest || data.code !== "12345678") throw new Error("That code is incorrect. Use the sample details above.");
+    demoRequest=false;
+    return {order:{reference:"PC-2026-00001",status:"SHIPPED",courier:"Delhivery (sample)",trackingNumber:"DEMO123456",courierUrl:null}};
   }
   function setBusy(on) {
     busy = on;
@@ -123,5 +126,6 @@
     const cart = JSON.parse(localStorage.getItem("pc_cart") || "[]");
     if (Array.isArray(cart)) $("cartCount").textContent = cart.reduce((sum,line) => sum + (Number(line.qty) || 0),0);
   } catch {}
+  ref.value="PC-2026-00001"; email.value="demo@example.com";
   show(0);
 })();

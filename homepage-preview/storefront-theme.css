@@ -39,5 +39,11 @@ body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);ba
 .secondary .cp-payment-secure{font-size:14px}
 .secondary .gallery .main img:not([src]){visibility:hidden}
 .secondary .footer-columns,.secondary .footer-bottom{line-height:1.5}
-@media(max-width:670px){.secondary-masthead{min-height:91px}.secondary .site-head{min-height:76px}.secondary .site-head .logo img{width:100%}.secondary .policy-body,.secondary .contact-body{padding-top:36px}}
+@media(max-width:670px){
+  /* Keep the Chitram character artwork on the home scene, not in mobile page headers. */
+  .secondary-masthead{min-height:91px;background:linear-gradient(180deg,#f39524 0%,#ffac25 100%)}
+  .secondary .site-head{min-height:76px}
+  .secondary .site-head .logo img{width:100%}
+  .secondary .policy-body,.secondary .contact-body{padding-top:36px}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -165,3 +165,8 @@ dialog::backdrop{background:#2e150ab8}dialog h2{font:400 19px/1.35 Bungee,system
  .promise p,.brand-story p{font-size:13px}
  .brand-story{max-width:445px}
 }
+
+/* The music switch is separate from the decorative bee animation. */
+.preview-music-toggle{position:fixed;z-index:7;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid #875027;border-radius:50%;background:#f8cd8d;color:#2b190d;box-shadow:0 2px 8px #4c280d30;cursor:pointer}
+.preview-music-toggle[aria-pressed="true"]{background:#352013;color:#ffe2a8}
+.preview-music-toggle[aria-pressed="true"] .muted-slash{display:none}

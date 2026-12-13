@@ -80,7 +80,7 @@ body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);ba
 .secondary .product-page .buy-row .btn.secondary:hover{background:#dc8646;color:#281508}
 .secondary .product-page .size-guide{width:min(100%,520px);margin:26px auto 0;overflow:hidden;border:1px solid #925825;border-radius:19px;background:#f6cb8a;box-shadow:0 5px 14px #70380f19}
 .secondary .product-page .sg-label{padding:13px 7px 12px;margin:0;background:#9b502c;color:#fff1d3;font:400 clamp(12px,1.9vw,14px)/1.4 Bungee,system-ui,sans-serif;text-align:center}
-.secondary .product-page .size-guide table{border:0;border-collapse:collapse;table-layout:fixed}
+.secondary .product-page .size-guide table{border:0;border-radius:0;overflow:visible;border-collapse:collapse;table-layout:fixed}
 .secondary .product-page .size-guide th,.secondary .product-page .size-guide td{border:0;border-bottom:1px solid #a468303b;color:#301c10;text-align:center;font:600 13px/1.25 system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:10px 3px}
 .secondary .product-page .size-guide th{background:#e8ae66;font-size:clamp(10px,2.85vw,13px);font-weight:750}
 .secondary .product-page .size-guide td{background:#f8d599}

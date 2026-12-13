@@ -1,0 +1,34 @@
+.tracking-page [hidden]{display:none!important}
+.track-wrap{max-width:650px;margin:0 auto;padding:44px 20px 34px;text-align:center;font:500 16px/1.55 system-ui,sans-serif}
+.track-wrap h1{font:400 clamp(23px,5.5vw,43px)/1.23 Bungee,system-ui,sans-serif;margin:0 0 22px;text-wrap:balance}
+.track-panel{background:linear-gradient(155deg,#fff1cf,#ffdfac);border:1px solid #975d2d;border-radius:21px;padding:clamp(17px,4vw,32px);text-align:left;color:#382210;box-shadow:0 9px 24px #68350924}
+.track-steps{margin:0 0 24px;padding:0 0 13px;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;border-bottom:1px solid #b38150;font:400 clamp(13px,3.5vw,16px)/1.3 Bayon,system-ui,sans-serif;color:#674a33}
+.track-steps li{text-align:center;padding:7px 3px}
+.track-steps [aria-current]{color:#462211;background:#f8c988;border-radius:7px}
+.track-field{margin:0 0 18px}
+.track-field label,.track-label,.track-shipping-label{display:block;font-size:13px;font-weight:750;color:#462c19;margin:0 0 5px}
+.track-field input{box-sizing:border-box;width:100%;min-height:48px;background:#fff7e5;color:#311d0f;border:1px solid #a46d44;border-radius:10px;padding:10px 12px;font:inherit}
+.track-field small{color:#5e4733;font-size:13px;display:block;margin:6px 0 0}
+.track-primary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;width:100%;border:1px solid #642c16;border-radius:10px;background:#873d1f;color:#fff6dc;font:750 15px/1.3 system-ui,sans-serif;padding:10px;cursor:pointer;text-decoration:none}
+.track-primary:hover{background:#693017}
+.track-primary:disabled{opacity:.7;cursor:wait}
+.track-wrap :focus-visible{outline:3px solid #532b18;outline-offset:3px}
+.track-wrap h2{font:400 clamp(18px,4vw,24px)/1.4 Bungee,system-ui,sans-serif;margin:0 0 6px;overflow-wrap:anywhere}
+.track-wrap h2+p{margin:0 0 18px;color:#583b23}
+.track-actions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:9px}
+.track-actions button{border:0;background:none;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:#58311e;font:700 14px system-ui,sans-serif;cursor:pointer}
+.track-actions button:disabled{opacity:.58;cursor:default}
+.track-help{font-size:14px;margin:19px 0 0;color:#4f2d13}
+.track-help a{color:inherit;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+#track-notice{color:#742b1d;font-size:14px;font-weight:650;margin:10px 0 0}
+#track-notice:empty{margin:0}
+#track-shipping{margin:0 0 14px;padding:12px 14px;background:#fff4db;border-radius:8px;overflow-wrap:anywhere}
+#track-shipping dt{font-weight:750;font-size:13px}
+#track-shipping dd{margin:0 0 8px}
+#track-shipping dd:last-child{margin:0}
+.track-timeline{padding:0;margin:0 0 16px;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #ad784b;border-radius:10px;overflow:hidden}
+.track-timeline li{padding:8px 3px;text-align:center;font-size:clamp(10px,2.8vw,13px);color:#5e3e28}
+.track-timeline li.reached{background:#f9d29e;font-weight:700}
+.track-timeline li[aria-current]{background:#864822;color:#fff5db}
+
+@media(max-width:520px){.track-wrap{padding:27px 15px 29px}}

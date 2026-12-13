@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Order — PETROCRIB</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="256x256" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bayon&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/chitram-storefront.css?v=1">
+<link rel="stylesheet" href="/assets/css/chitram-inner.css?v=1">
+<link rel="stylesheet" href="/assets/css/order-tracking.css">
+</head>
+<body class="secondary tracking-page">
+<div class="secondary-masthead"><header class="wrap site-head">
+  <details class="mobile-menu"><summary aria-label="Menu"><span></span><span></span></summary><nav aria-label="Mobile"><a href="/index.html#shop">Shop</a><a href="/index.html#about">About</a><a href="contact.html">Contact</a><a href="/track-order.html">Track Order</a></nav></details>
+  <a class="logo" href="/index.html" aria-label="Petrocrib homepage"><img src="/assets/img/logo.png" width="477" height="121" alt="Petrocrib"></a>
+  <nav class="desktop-menu" aria-label="Main"><a href="/index.html#shop">Shop</a><a href="/index.html#about">About</a><a href="contact.html">Contact</a></nav>
+  <a class="bag cart-link" href="/cart.html" aria-label="Cart"><svg aria-hidden="true" width="25" height="26" viewBox="0 0 25 26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h17l1 14H3z"/><path d="M8 10V7a4.5 4.5 0 0 1 9 0v3"/></svg><span class="bag-label">Cart</span><span class="cart-count" id="cartCount" aria-label="Items in cart">0</span></a>
+ </header></div>
+<main class="track-wrap" id="main">
+  <h1>TRACK YOUR ORDER</h1>
+  <section class="track-panel" aria-label="Order lookup">
+    <ol class="track-steps" aria-label="Tracking steps">
+      <li aria-current="step">01 · Find order</li><li>02 · Verify email</li><li>03 · See status</li>
+    </ol>
+    <noscript><p>JavaScript is required for order tracking. <a href="/contact.html">Contact us</a> with your order number for help.</p></noscript>
+    <form id="track-lookup" hidden>
+      <div class="track-field">
+        <label for="track-reference">Order number</label>
+        <input id="track-reference" maxlength="25" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PC-2026-00001" aria-describedby="track-hint" required>
+        <small id="track-hint">Find it in your order confirmation email.</small>
+      </div>
+      <div class="track-field">
+        <label for="track-email">Checkout email</label>
+        <input id="track-email" type="email" maxlength="240" autocomplete="email" placeholder="you@example.com" required>
+      </div>
+      <button class="track-primary" type="submit">Email me a code <span aria-hidden="true">→</span></button>
+    </form>
+    <form id="track-verify" hidden>
+      <h2>Check your inbox</h2>
+      <p>If the order number and email match, we’ll email you an 8-digit code. It expires in 10 minutes.</p>
+      <div class="track-field">
+        <label for="track-code">Verification code</label>
+        <input id="track-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" required>
+      </div>
+      <button class="track-primary" type="submit">Check order status <span aria-hidden="true">→</span></button>
+      <div class="track-actions"><button type="button" id="track-edit">Edit details</button><button type="button" id="track-resend" disabled>Send a new code</button></div>
+    </form>
+    <section id="track-result" hidden aria-labelledby="track-result-title">
+      <p class="track-label" id="track-order-ref"></p>
+      <h2 id="track-result-title" tabindex="-1"></h2>
+      <p id="track-status-note"></p>
+      <ol class="track-timeline" id="track-timeline" aria-label="Order progress" hidden></ol>
+      <dl id="track-shipping" hidden></dl>
+      <a class="track-primary" id="track-courier" rel="noreferrer noopener" target="_blank" hidden>Track with courier <span aria-hidden="true">↗</span></a>
+      <div class="track-actions"><button type="button" id="track-reset">Check another order</button></div>
+    </section>
+    <p role="status" aria-live="polite" id="track-notice"></p>
+  </section>
+  <p class="track-help">Can’t find your order? <a href="/contact.html">Contact us</a>.</p>
+</main>
+<div class="brand-footer-flow"><footer class="store-footer" id="store-footer">
+  <div class="wrap footer-columns">
+    <section class="footer-brand">
+      <a href="/" aria-label="Petrocrib homepage"><img src="/assets/img/logo.png" alt="Petrocrib" width="477" height="121" loading="lazy"></a>
+      <p>Setting the standard for meme culture tees in Kerala.</p>
+      <a class="footer-instagram" href="https://www.instagram.com/petrocrib_/" aria-label="Petrocrib on Instagram"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg> Instagram</a>
+    </section>
+    <section aria-labelledby="footer-contact"><h2 id="footer-contact"><a href="contact.html">Contact us</a></h2>
+      <a href="mailto:petrocrib@gmail.com">petrocrib@gmail.com</a>
+      <a href="tel:+918129477575">+91 81294 77575</a>
+      <p>Chengannur, Alappuzha</p>
+    </section>
+    <nav aria-labelledby="footer-policies"><h2 id="footer-policies">Policies</h2>
+      <a href="/track-order.html">Track Order</a>
+      <a href="policies.html#privacy">Privacy policy</a>
+      <a href="policies.html#terms">Terms &amp; conditions</a>
+      <a href="policies.html#shipping">Shipping policy</a>
+      <a href="policies.html#refunds">Cancellations &amp; refunds</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>© PETROCRIB</p>
+    <p>All designs are ours. All dialogues are eternal.</p>
+    <p>Payments secured by Razorpay · UPI · Cards · Netbanking</p>
+  </div>
+  
+  <div class="footer-garden" aria-hidden="true"></div>
+</footer></div>
+<script src="/config.js"></script>
+<script defer src="/assets/js/chitram-shell.js?v=2"></script>
+<script defer src="/assets/js/chitram-music.js?v=1"></script>
+<script defer src="/assets/js/order-tracking.js"></script>
+</body>
+</html>

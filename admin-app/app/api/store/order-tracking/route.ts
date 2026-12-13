@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { createHash, randomInt, randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { isStoreRequestAllowed, json, preflight } from "@/lib/http";
 import { issueTracking, parseLookup, parseProof, purgeTracking, takeBudget, trackingHash, verifyTracking } from "@/lib/order-tracking";
@@ -30,10 +30,6 @@ export async function POST(req: Request) {
     try { body = JSON.parse(raw); } catch { return json(req,{error:"Invalid request"},{status:400}); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return json(req,{error:"Invalid request"},{status:400});
     const lookup = body.action === "request" ? parseLookup(body) : null;
-    const isFixture = lookup?.reference === "PC-0000-01001";
-    const allowedFixture = isFixture && lookup.email === "petrocrib@gmail.com" &&
-      typeof body.smoke === "string" && createHash("sha256").update(body.smoke).digest("hex") === "9211f1fb8b41dfc3d7aaeb2de07bb57226ff7f5ddd449bdee02ea6c2d0f4e416";
-    if (isFixture && !allowedFixture) return json(req,{challengeId:randomUUID()},{status:202});
     const proof = body.action === "verify" ? parseProof(body) : null;
     if (!lookup && !proof) return json(req, {error:"Check the details and try again."}, {status:400});
     const secret = process.env.ORDER_TRACKING_SECRET;
@@ -50,7 +46,7 @@ export async function POST(req: Request) {
       // Keep order existence, rate limits per reference and mail delivery out of response timing.
       after(async () => {
         try {
-          const result = await issueTracking(sql,secret,lookup.reference,lookup.email,challengeId,allowedFixture);
+          const result = await issueTracking(sql,secret,lookup.reference,lookup.email,challengeId);
           if (result.recipient && result.code) {
             await sendOrderTrackingCode(result.recipient,result.code,challengeId);
           }

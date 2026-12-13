@@ -25,3 +25,16 @@ test("production home renders live links and product does not inherit preview ch
   assert.match(shoppingFeed(products),/<g:price>500.00 INR/);
   assert.match(sitemap(products),/product\.html\?handle=thendi/);
 });
+
+test("customer order tracking ships as a static, noindex page with no customer data", async () => {
+  const page = await readFile("dist/track-order.html", "utf8");
+  const home = await readFile("index.html", "utf8");
+  assert.match(page, /name="robots" content="noindex"/);
+  assert.match(page, /chitram-inner\.css/);
+  assert.match(page, /id="track-reference"/);
+  assert.match(page, /autocomplete="one-time-code"/);
+  assert.match(page, /id="track-result" hidden/);
+  assert.match(home, /href="\/track-order\.html">Track Order/);
+  assert.doesNotMatch(page, /data-tracking-demo|example\.test|DEMO123456/);
+  assert.doesNotMatch(page, /<form[^>]+action=/i);
+});

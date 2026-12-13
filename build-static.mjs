@@ -7,6 +7,7 @@ const rootFiles = [
   "robots.txt",
   "cart.html",
   "contact.html",
+  "track-order.html",
   "policies.html",
   "config.js",
   "products.js",

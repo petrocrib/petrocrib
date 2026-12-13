@@ -36,11 +36,11 @@ export async function takeBudget(sql: Sql, key: string, max: number, seconds: nu
   return rows.length === 1;
 }
 
-export async function issueTracking(sql: Sql, secret: string, reference: string, email: string, challengeId: string, fixture = false) {
+export async function issueTracking(sql: Sql, secret: string, reference: string, email: string, challengeId: string) {
   // Count lookups for missing orders and mismatched emails too.
   if (!await takeBudget(sql, trackingHash(secret, "resend", reference), 1, 60) ||
       !await takeBudget(sql, trackingHash(secret, "order", reference), 5, 3600)) return {challengeId};
-  const [order] = fixture ? [{id:"tracking-email-release-synthetic",email:"petrocrib@gmail.com"}] : await sql`
+  const [order] = await sql`
     SELECT "id","email" FROM "Order" WHERE "reference"=${reference}
     AND LOWER(TRIM("email"))=${email} AND "paymentStatus"='paid' LIMIT 1
   `;
@@ -68,9 +68,6 @@ export async function verifyTracking(sql: Sql, secret: string, challengeId: stri
     SELECT o."reference",o."fulfillmentStatus",o."courier",o."trackingNumber",o."email",c."emailDigest"
     FROM challenge c JOIN "Order" o ON o."id"=c."orderId"
     WHERE c."usedAt" IS NOT NULL AND o."paymentStatus"='paid'
-    UNION ALL
-    SELECT 'PC-0000-01001','SHIPPED','Delhivery','SANDBOX-ONLY','petrocrib@gmail.com',c."emailDigest"
-    FROM challenge c WHERE c."usedAt" IS NOT NULL AND c."orderId"='tracking-email-release-synthetic' 
   `;
   if (!order || trackingHash(secret, "email", String(order.email || "").trim().toLowerCase()) !== order.emailDigest) return null;
   const status = String(order.fulfillmentStatus || "").toUpperCase();

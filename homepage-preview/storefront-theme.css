@@ -1,5 +1,6 @@
 /* Shared shell for the public storefront design preview. */
 body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);background:linear-gradient(180deg,#ffac25 0,#ffc656 195px,#ffbf61 48%,#ef913d 100%);text-transform:none}
+.secondary::after{content:none}
 .secondary h1,.secondary h2,.secondary h3{color:var(--ink)}
 .secondary .site-head,.secondary .footer-columns h2,.secondary .footer-bottom p,.secondary .label,.secondary .back{text-transform:uppercase}
 .secondary-masthead{position:relative;background:linear-gradient(180deg,#ff9c2380 4%,transparent 46%,#ffb541 100%),url("chitram-desktop.webp") center top / cover no-repeat;background-size:100% 100%,100% auto;min-height:96px}
@@ -40,31 +41,14 @@ body.secondary{--paper:#3c2514;--ink:#2b1b0e;--page-w:1220px;color:var(--ink);ba
 .secondary .gallery .main img:not([src]){visibility:hidden}
 .secondary .footer-columns,.secondary .footer-bottom{line-height:1.5}
 @media(max-width:670px){
-  /* Crop the existing Chitram sky details; the people and field stay off the mobile header. */
-  .secondary-masthead{min-height:91px;background:linear-gradient(180deg,#eb841e55 0%,#eb841e00 100%)}
-  .secondary-masthead::before,.secondary-masthead::after,
-  .secondary .site-head::before,.secondary .site-head::after{
-    content:"";position:absolute;pointer-events:none;background:url("chitram-desktop.webp") no-repeat;
-    mask-image:radial-gradient(ellipse at center,#000 47%,#000e 60%,transparent 75%);
-  }
+  /* One continuous strip of original sky, with the crop ending above the characters. */
+  .secondary-masthead{min-height:91px;background:none}
   .secondary-masthead::before{
-    width:155px;height:48px;top:11px;left:50%;transform:translateX(-31%);
-    background-size:826px auto;background-position:-592px -77px;opacity:.96;
-  }
-  .secondary-masthead::after{
-    width:111px;height:39px;top:66px;left:15%;
-    background-size:784px auto;background-position:-142px -80px;opacity:.90;
+    content:"";position:absolute;inset:0 0 auto;height:102px;pointer-events:none;
+    background:url("chitram-desktop.webp") 51% -13px / 784px auto no-repeat;
+    mask-image:linear-gradient(#000 0 53%,#000e 66%,transparent 100%);
   }
   .secondary .site-head{min-height:76px;z-index:2}
-  .secondary .site-head::before,.secondary .site-head::after{z-index:-1}
-  .secondary .site-head::before{
-    width:72px;height:53px;top:3px;left:13%;
-    background-size:896px auto;background-position:-524px -22px;
-  }
-  .secondary .site-head::after{
-    width:51px;height:38px;top:53px;right:13%;
-    background-size:798px auto;background-position:-430px -59px;opacity:.94;
-  }
   .secondary .site-head .logo img{width:100%}
   .secondary .policy-body,.secondary .contact-body{padding-top:36px}
 }

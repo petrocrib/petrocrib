@@ -25,7 +25,7 @@
   }
 
   const toastWrap = document.createElement("div");
-  toastWrap.innerHTML = `<div class="cart-toast" id="cartToast"></div>`;
+  toastWrap.innerHTML = `<div class="cart-toast" id="cartToast" role="status" aria-live="polite" aria-atomic="true"></div>`;
   document.body.appendChild(toastWrap);
 
   const fieldRules = {
@@ -162,11 +162,22 @@
     box.querySelectorAll("button[data-a]").forEach((b) => {
       b.addEventListener("click", () => {
         const i = Number(b.dataset.i);
-        if (!cart[i]) return;
-        if (b.dataset.a === "plus" && cart[i].qty < 10) cart[i].qty++;
-        if (b.dataset.a === "minus") { cart[i].qty--; if (cart[i].qty < 1) cart.splice(i, 1); }
-        if (b.dataset.a === "rm") cart.splice(i, 1);
+        const action = b.dataset.a;
+        if (!Number.isInteger(i) || !cart[i] || !["plus", "minus", "rm"].includes(action)) return;
+        const restoreFocus = document.activeElement === b;
+        const removing = action === "rm" || (action === "minus" && cart[i].qty <= 1);
+        if (removing) cart.splice(i, 1);
+        else if (action === "plus") cart[i].qty = Math.min(10, Number(cart[i].qty) + 1);
+        else cart[i].qty--;
         saveAndRender();
+        if (restoreFocus) {
+          const nextIndex = Math.min(i, cart.length - 1);
+          const nextAction = removing ? "plus" : action;
+          const next = nextIndex >= 0
+            ? box.querySelector(`button[data-a="${nextAction}"][data-i="${nextIndex}"]`)
+            : box.querySelector(".cp-empty a");
+          next?.focus();
+        }
       });
     });
 

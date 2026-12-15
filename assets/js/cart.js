@@ -10,7 +10,9 @@
   const $ = (id) => document.getElementById(id);
 
   let cart = load("pc_cart", []);
-  let cust = load("pc_cust", { name: "", phone: "", email: "", address: "", pincode: "" });
+  // Keep delivery details only in this page, not in persistent browser storage.
+  try { localStorage.removeItem("pc_cust"); } catch {}
+  const cust = Object.create(null);
 
   const nav = document.querySelector(".nav");
   if (nav && !nav.querySelector(".cart-link")) {
@@ -201,7 +203,6 @@
       const el = $(id);
       if (el) cust[rule.key] = el.value;
     });
-    save("pc_cust", cust);
   }
 
   function validateAll() {
@@ -216,14 +217,11 @@
   }
 
   function bindCustomerForm() {
-    Object.entries(fieldRules).forEach(([id, rule]) => {
+    Object.keys(fieldRules).forEach((id) => {
       const el = $(id);
       if (!el) return;
-      el.value = cust[rule.key] || "";
       el.addEventListener("input", () => {
         if (id === "cpPin") el.value = el.value.replace(/\D/g, "").slice(0, 6);
-        cust[rule.key] = el.value;
-        save("pc_cust", cust);
         if (el.getAttribute("aria-invalid") === "true") validateField(id);
       });
       el.addEventListener("blur", () => validateField(id));
@@ -304,6 +302,11 @@
           } catch {}
 
           if (ok) {
+            Object.entries(fieldRules).forEach(([id, { key }]) => {
+              delete cust[key];
+              const field = $(id);
+              if (field) field.value = "";
+            });
             cart = [];
             save("pc_cart", cart);
             updateCount();

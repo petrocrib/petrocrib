@@ -35,18 +35,15 @@ export async function POST(req: Request) {
     const sql = db();
 
     const sendProcessingConfirmation = async (order: any) => {
+      if (!String(order.email || "").trim()) return;
       try {
-        const [customerRows, items] = await Promise.all([
-          sql`SELECT "name","email" FROM "Customer" WHERE "id"=${order.customerId} LIMIT 1`,
-          sql`SELECT "productId","title","variant","unitPrice","quantity","image" FROM "OrderItem" WHERE "orderId"=${order.id}`,
-        ]);
-        const customer: any = customerRows[0] || {};
+        const items = await sql`SELECT "productId","title","variant","unitPrice","quantity","image" FROM "OrderItem" WHERE "orderId"=${order.id}`;
         await sendOrderProcessingEmail({
           id: String(order.id),
           reference: String(order.reference),
           total: order.total,
-          customerName: customer.name,
-          customerEmail: customer.email,
+          customerName: order.customerName,
+          customerEmail: order.email,
           items: items as any[],
         }, `order-confirmation/${order.id}`);
       } catch (emailErr) {
@@ -54,7 +51,7 @@ export async function POST(req: Request) {
       }
     };
     const orderRows = await sql`
-      SELECT "id","reference","customerId","sessionId","total","razorpayOrderId","razorpayPaymentId","paymentStatus"
+      SELECT "id","reference","customerId","sessionId","total","razorpayOrderId","razorpayPaymentId","paymentStatus","customerName","email"
       FROM "Order" WHERE "razorpayOrderId"=${browserOrderId} LIMIT 1
     `;
     if (!orderRows.length) return json(req, { valid: false }, { status: 404 });
@@ -91,7 +88,7 @@ export async function POST(req: Request) {
       SET "reference"='PC-' || to_char(NOW() AT TIME ZONE 'Asia/Kolkata', 'YYYY') || '-' || LPAD(nextval('"OrderReferenceSequence"')::text, 5, '0'),
           "razorpayPaymentId"=${paymentId}, "paymentStatus"='paid', "fulfillmentStatus"='PAID', "updatedAt"=NOW()
       WHERE "id"=${stored.id} AND "paymentStatus"<>'paid'
-      RETURNING "id","reference","customerId","sessionId","total"
+      RETURNING "id","reference","customerId","sessionId","total","customerName","email"
     `;
 
     let reference = String(stored.reference);

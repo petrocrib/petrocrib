@@ -18,19 +18,16 @@ function validWebhookSignature(rawBody: string, signature: string, secret: strin
 }
 
 async function sendProcessingConfirmation(order: any) {
+  if (!String(order.email || "").trim()) return;
   try {
     const sql = db();
-    const [customerRows, items] = await Promise.all([
-      sql`SELECT "name","email" FROM "Customer" WHERE "id"=${order.customerId} LIMIT 1`,
-      sql`SELECT "productId","title","variant","unitPrice","quantity","image" FROM "OrderItem" WHERE "orderId"=${order.id}`,
-    ]);
-    const customer: any = customerRows[0] || {};
+    const items = await sql`SELECT "productId","title","variant","unitPrice","quantity","image" FROM "OrderItem" WHERE "orderId"=${order.id}`;
     await sendOrderProcessingEmail({
       id: String(order.id),
       reference: String(order.reference),
       total: order.total,
-      customerName: customer.name,
-      customerEmail: customer.email,
+      customerName: order.customerName,
+      customerEmail: order.email,
       items: items as any[],
     }, `order-confirmation/${order.id}`);
   } catch (emailErr) {
@@ -40,7 +37,7 @@ async function sendProcessingConfirmation(order: any) {
 async function markPaid(razorpayOrderId: string, paymentId: string, amount: number, currency: string) {
   const sql = db();
   const rows = await sql`
-    SELECT "id","reference","customerId","sessionId","total","paymentStatus","razorpayPaymentId"
+    SELECT "id","reference","customerId","sessionId","total","paymentStatus","razorpayPaymentId","customerName","email"
     FROM "Order" WHERE "razorpayOrderId"=${razorpayOrderId} LIMIT 1
   `;
   if (!rows.length) return;
@@ -59,11 +56,11 @@ async function markPaid(razorpayOrderId: string, paymentId: string, amount: numb
     SET "reference"='PC-' || to_char(NOW() AT TIME ZONE 'Asia/Kolkata', 'YYYY') || '-' || LPAD(nextval('"OrderReferenceSequence"')::text, 5, '0'),
         "razorpayPaymentId"=${paymentId}, "paymentStatus"='paid', "fulfillmentStatus"='PAID', "updatedAt"=NOW()
     WHERE "id"=${existing.id} AND "paymentStatus"<>'paid'
-    RETURNING "id","reference","customerId","sessionId","total"
+    RETURNING "id","reference","customerId","sessionId","total","customerName","email"
   `;
   if (!changed.length) {
     const latestRows = await sql`
-      SELECT "id","reference","customerId","total","paymentStatus","razorpayPaymentId"
+      SELECT "id","reference","customerId","total","paymentStatus","razorpayPaymentId","customerName","email"
       FROM "Order" WHERE "id"=${existing.id} LIMIT 1
     `;
     const latest: any = latestRows[0] || {};

@@ -198,9 +198,9 @@ async function renderProduct() {
     </div>
     <div class="pinfo">
       <h1>${escapeHtml(p.title)}</h1><div class="price" id="price"></div>
-      <div class="opt-group"><div class="label">Clothing type</div><div class="pills" id="typePills">${p.types.map((t)=>`<button class="pill" data-v="${escapeHtml(t)}">${escapeHtml(t)} — ${money(p.typePrices[t])}</button>`).join("")}</div></div>
-      ${colors.length ? `<div class="opt-group"><div class="label">Color</div><div class="pills" id="colorPills">${colors.map((c)=>`<button class="pill" data-v="${escapeHtml(c)}">${escapeHtml(cap(c))}</button>`).join("")}</div></div>` : ""}
-      ${sizes.length ? `<div class="opt-group"><div class="label">Size</div><div class="pills" id="sizePills">${sizes.map((s)=>`<button class="pill" data-v="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")}</div></div>` : ""}
+      <div class="opt-group"><div class="label" id="typePillsLabel">Clothing type</div><div class="pills" id="typePills" role="group" aria-labelledby="typePillsLabel">${p.types.map((t)=>`<button class="pill" data-v="${escapeHtml(t)}">${escapeHtml(t)} — ${money(p.typePrices[t])}</button>`).join("")}</div></div>
+      ${colors.length ? `<div class="opt-group"><div class="label" id="colorPillsLabel">Color</div><div class="pills" id="colorPills" role="group" aria-labelledby="colorPillsLabel">${colors.map((c)=>`<button class="pill" data-v="${escapeHtml(c)}">${escapeHtml(cap(c))}</button>`).join("")}</div></div>` : ""}
+      ${sizes.length ? `<div class="opt-group"><div class="label" id="sizePillsLabel">Size</div><div class="pills" id="sizePills" role="group" aria-labelledby="sizePillsLabel">${sizes.map((s)=>`<button class="pill" data-v="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")}</div></div>` : ""}
       <div class="buy-row"><button class="btn secondary" id="addBtn">Add to cart</button><button class="btn" id="buyBtn">Buy now</button></div>
       ${grouped ? '<p class="order-note">Orange is available in regular and oversized tees only.</p>' : ""}
       <div class="order-note" id="orderNote"></div><div id="sizeGuide"></div>
@@ -232,7 +232,15 @@ async function renderProduct() {
     else if (STORE_CONFIG.whatsappNumber) noteEl.textContent = "Ordering via WhatsApp — your selection is pre-filled in the message.";
     else noteEl.textContent = "Ordering is not set up yet. Store owner: add your Razorpay links in config.js.";
   }
-  function setActive(id,val){const box=document.getElementById(id);if(!box)return;box.querySelectorAll(".pill").forEach((b)=>b.classList.toggle("on",b.dataset.v===val));}
+  function setActive(id, val) {
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.querySelectorAll(".pill").forEach((button) => {
+      const active = button.dataset.v === val;
+      button.classList.toggle("on", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
   function resetGallery() {
     views = galleryViews();
     thumbs.innerHTML = thumbnailMarkup();

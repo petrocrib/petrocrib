@@ -62,12 +62,15 @@ async function renderGrid() {
   const shopProducts = [...featured, ...products.filter((p) => !featured.includes(p) && (p.handle !== ORANGE_EDITION || !products.some((x) => x.handle === ABSOLUTE)))];
   const galleryPhotos = Object.create(null);
   grid.innerHTML = shopProducts.map((p, index) => {
-    const priceLabel = money(p.minPrice);
-    const img = p.handle === "thendi" ? THENDI_GALLERY.white.src : (p.handle === ABSOLUTE && absoluteWhitePhoto(p)) || (p.images || [])[0] || "";
+    const isGedi = p.handle === CERTIFIED_GADI;
+    const images = p.images || [];
+    const gediCover = isGedi && images.find(src => /\/oversized-black\.webp(?:\?|$)/i.test(src));
+    const priceLabel = (isGedi ? "From " : "") + money(p.minPrice);
+    const img = gediCover || (p.handle === "thendi" ? THENDI_GALLERY.white.src : (p.handle === ABSOLUTE && absoluteWhitePhoto(p)) || images[0]) || "";
     galleryPhotos[p.handle] = [
       ...(p.handle === "thendi" ? [THENDI_GALLERY.black.src, THENDI_GALLERY.duo.src] : []),
       ...(p.handle === "blue-tick" ? BLUE_TICK_PHOTOS.map(photo => photo.src) : []),
-      ...(p.images || []),
+      ...(gediCover ? [gediCover, ...images.filter(src => src !== gediCover)] : images),
       ...(p.handle === ABSOLUTE ? products.find(x => x.handle === ORANGE_EDITION)?.images || [] : []),
     ].map(chitramImage).filter(Boolean);
     const cover = chitramImage(img);
@@ -147,10 +150,14 @@ async function renderProduct() {
   const isBlueTick = p.handle === "blue-tick";
   const isCertifiedGadi = p.handle === CERTIFIED_GADI;
   const openOrange = grouped && handle === ORANGE_EDITION;
-  const initialColor = openOrange ? "orange" : (isThendi || (p.handle === ABSOLUTE && absoluteWhitePhoto(p))) && colors.includes("white") ? "white" : colors[0] || "";
+  const initialColor = openOrange ? "orange"
+    : isCertifiedGadi && colors.includes("black") ? "black"
+    : (isThendi || (p.handle === ABSOLUTE && absoluteWhitePhoto(p))) && colors.includes("white") ? "white"
+    : colors[0] || "";
   const color = colors.includes(search.get("color")) ? search.get("color") : initialColor;
   const allowedTypes = grouped && color === "orange" ? orangeTypes : p.types;
-  const type = allowedTypes.includes(search.get("type")) ? search.get("type") : allowedTypes[0];
+  const defaultType = isCertifiedGadi && allowedTypes.includes("Oversized Tee") ? "Oversized Tee" : allowedTypes[0];
+  const type = allowedTypes.includes(search.get("type")) ? search.get("type") : defaultType;
   const state = { type, color, size: search.get("size") || "M", imgIndex: 0 };
   const selectedProduct = () => grouped && state.color === "orange" ? orange : p;
   const selectedSizes = () => grouped && state.color === "orange" && orange.sizes?.length ? orange.sizes : baseSizes;

@@ -3,6 +3,7 @@
 const money = (n) => "₹" + Number(n).toLocaleString("en-IN");
 let productsPromise = null;
 const ABSOLUTE = "absolute-ezhutachan", ORANGE_EDITION = "absolute-ezhutachan-orange";
+const CERTIFIED_GADI = "certified-gadi";
 function absoluteWhitePhoto(p) {
   return (p.images || []).find((src) => /absolute-ezhutachan-(?:kerala-mockup|white-tee-mockup)/i.test(src));
 }
@@ -57,7 +58,7 @@ async function renderGrid() {
     grid.innerHTML = `<div class="empty">No designs are live right now. Check back soon.</div>`;
     return;
   }
-  const featured = ["ezhutachan", "absolute-ezhutachan", "blue-tick", "thendi", "better-call-thekumootil", "sagar-alias-jacky", "thakida-thakida-christy-regular-tee"].map((handle) => products.find((p) => p.handle === handle)).filter(Boolean);
+  const featured = [CERTIFIED_GADI, "ezhutachan", "absolute-ezhutachan", "blue-tick", "thendi", "better-call-thekumootil", "sagar-alias-jacky", "thakida-thakida-christy-regular-tee"].map((handle) => products.find((p) => p.handle === handle)).filter(Boolean);
   const shopProducts = [...featured, ...products.filter((p) => !featured.includes(p) && (p.handle !== ORANGE_EDITION || !products.some((x) => x.handle === ABSOLUTE)))];
   const galleryPhotos = Object.create(null);
   grid.innerHTML = shopProducts.map((p, index) => {
@@ -144,6 +145,7 @@ async function renderProduct() {
 
   const isThendi = p.handle === "thendi";
   const isBlueTick = p.handle === "blue-tick";
+  const isCertifiedGadi = p.handle === CERTIFIED_GADI;
   const openOrange = grouped && handle === ORANGE_EDITION;
   const initialColor = openOrange ? "orange" : (isThendi || (p.handle === ABSOLUTE && absoluteWhitePhoto(p))) && colors.includes("white") ? "white" : colors[0] || "";
   const color = colors.includes(search.get("color")) ? search.get("color") : initialColor;
@@ -168,6 +170,20 @@ async function renderProduct() {
       const primary = state.color === "orange" ? orange?.images?.[0] : state.color === "white" ? absoluteWhitePhoto(p) || images[baseColors.indexOf(state.color)] : images[baseColors.indexOf(state.color)];
       return [...new Set([primary, ...images, ...(grouped ? orange.images || [] : [])].filter(Boolean))].map((src, i) => ({src, alt: photoAlt(i, src)}));
     }
+    if (isCertifiedGadi) {
+      const photos = images.flatMap((raw) => {
+        const src = chitramImage(raw);
+        const match = /\/(regular|oversized|hoodie)-(black|white)\.webp(?:\?|$)/i.exec(src);
+        if (!match) return [];
+        const [, fit, color] = match;
+        return [{ src, alt: `${cap(color)} Certified Gadi ${fit === "hoodie" ? "hoodie" : fit + " tee"} mockup`, mockup: true, fit, color }];
+      });
+      if (photos.length) {
+        const fit = ({ "Regular Tee": "regular", "Oversized Tee": "oversized", Hoodie: "hoodie" })[state.type];
+        const selected = photos.find(photo => photo.fit === fit && photo.color === state.color);
+        return selected ? [selected, ...photos.filter(photo => photo !== selected)] : photos;
+      }
+    }
     const selected = blueTickLead();
     if (selected) {
       return [selected, ...BLUE_TICK_PHOTOS.filter((photo) => photo.src !== selected.src)]
@@ -186,14 +202,14 @@ async function renderProduct() {
   let views = galleryViews();
   function thumbnailMarkup() {
     return views.map(({ src, alt, mockup }, index) => {
-      const preview = mockup ? src.replace(/\.webp$/, "-thumb.webp") : src;
+      const preview = mockup && !isCertifiedGadi ? src.replace(/\.webp$/, "-thumb.webp") : src;
       return `<button type="button" class="thumb-button" data-i="${index}" aria-label="View ${escapeHtml(alt)}" aria-pressed="${index === 0}"><img src="${escapeHtml(preview)}" loading="lazy" decoding="async" width="72" height="72" class="${index === 0 ? "active" : ""}" alt=""></button>`;
     }).join("");
   }
 
   root.innerHTML = `
     <div class="gallery">
-      <div class="main product-photo-window" role="group" aria-label="Product photos"><img draggable="false" id="mainImg" src="${escapeHtml(views[0]?.src || "")}" alt="${escapeHtml(views[0]?.alt || p.title)}" fetchpriority="high" ${views[0]?.mockup ? `width="${isBlueTick ? 960 : 1122}" height="${isBlueTick ? 1200 : 1402}" class="mockup"` : ""}></div>
+      <div class="main product-photo-window" role="group" aria-label="Product photos"><img draggable="false" id="mainImg" src="${escapeHtml(views[0]?.src || "")}" alt="${escapeHtml(views[0]?.alt || p.title)}" fetchpriority="high" ${views[0]?.mockup ? `width="${isBlueTick || isCertifiedGadi ? 960 : 1122}" height="${isBlueTick || isCertifiedGadi ? 1200 : 1402}" class="mockup"` : ""}></div>
       <div class="thumbs" id="thumbs">${thumbnailMarkup()}</div>
     </div>
     <div class="pinfo">
@@ -250,7 +266,7 @@ async function renderProduct() {
     if (grouped && state.color === "orange" && !orangeTypes.includes(type)) return;
     const changed = state.type !== type;
     state.type = type;
-    if (isBlueTick && changed) resetGallery();
+    if ((isBlueTick || isCertifiedGadi) && changed) resetGallery();
     paint();
   });
   bindPills("colorPills", (color) => {
@@ -258,7 +274,7 @@ async function renderProduct() {
     const changed = state.color !== color;
     state.color = color;
     if (grouped && !selectedSizes().includes(state.size)) state.size = selectedSizes()[0] || "";
-    if ((isThendi || isBlueTick || p.handle === ABSOLUTE) && changed) resetGallery();
+    if ((isThendi || isBlueTick || isCertifiedGadi || p.handle === ABSOLUTE) && changed) resetGallery();
     paint();
   });
   bindPills("sizePills",(v)=>{state.size=v;paint();});
@@ -273,8 +289,8 @@ async function renderProduct() {
     mainImg.src = view.src;
     mainImg.alt = view.alt;
     if (isMockup) {
-      mainImg.width = isBlueTick ? 960 : 1122;
-      mainImg.height = isBlueTick ? 1200 : 1402;
+      mainImg.width = isBlueTick || isCertifiedGadi ? 960 : 1122;
+      mainImg.height = isBlueTick || isCertifiedGadi ? 1200 : 1402;
     } else {
       mainImg.removeAttribute("width");
       mainImg.removeAttribute("height");
@@ -321,7 +337,7 @@ async function renderProduct() {
   const addBtn = document.getElementById("addBtn");
   const cartOn = !!(STORE_CONFIG.WORKER_URL && window.Cart);
   if (!cartOn && addBtn) addBtn.style.display = "none";
-  function cartItem(){const sku=selectedProduct();return{productId:sku.handle,title:sku.title,variant:`${state.type} / ${cap(state.color)} / ${state.size}`,price:currentPrice(),img:p.handle===ABSOLUTE?(views[0]?.src||""):(blueTickLead()?.src||images[0]||"")};}
+  function cartItem(){const sku=selectedProduct();return{productId:sku.handle,title:sku.title,variant:`${state.type} / ${cap(state.color)} / ${state.size}`,price:currentPrice(),img:(p.handle===ABSOLUTE||isCertifiedGadi)?(views[0]?.src||""):(blueTickLead()?.src||images[0]||"")};}
   if (cartOn && addBtn) addBtn.addEventListener("click",()=>Cart.add(cartItem(),false));
   buyBtn.addEventListener("click",async()=>{
     if(cartOn){Cart.add(cartItem(),true);return;}

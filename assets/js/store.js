@@ -209,7 +209,7 @@ async function renderProduct() {
 
   root.innerHTML = `
     <div class="gallery">
-      <div class="main product-photo-window" role="group" aria-label="Product photos"><img draggable="false" id="mainImg" src="${escapeHtml(views[0]?.src || "")}" alt="${escapeHtml(views[0]?.alt || p.title)}" fetchpriority="high" ${views[0]?.mockup ? `width="${isBlueTick || isCertifiedGadi ? 960 : 1122}" height="${isBlueTick || isCertifiedGadi ? 1200 : 1402}" class="mockup"` : ""}></div>
+      <div class="main product-photo-window" role="group" aria-label="Product photos"><img draggable="false" id="mainImg" src="${escapeHtml(views[0]?.src || "")}" alt="${escapeHtml(views[0]?.alt || p.title)}" fetchpriority="high" ${views[0]?.mockup ? `width="${isCertifiedGadi ? 700 : isBlueTick ? 960 : 1122}" height="${isCertifiedGadi ? 1120 : isBlueTick ? 1200 : 1402}" class="mockup"` : ""}></div>
       <div class="thumbs" id="thumbs">${thumbnailMarkup()}</div>
     </div>
     <div class="pinfo">
@@ -289,8 +289,8 @@ async function renderProduct() {
     mainImg.src = view.src;
     mainImg.alt = view.alt;
     if (isMockup) {
-      mainImg.width = isBlueTick || isCertifiedGadi ? 960 : 1122;
-      mainImg.height = isBlueTick || isCertifiedGadi ? 1200 : 1402;
+      mainImg.width = isCertifiedGadi ? 700 : isBlueTick ? 960 : 1122;
+      mainImg.height = isCertifiedGadi ? 1120 : isBlueTick ? 1200 : 1402;
     } else {
       mainImg.removeAttribute("width");
       mainImg.removeAttribute("height");

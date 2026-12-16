@@ -9,7 +9,21 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const $ = (id) => document.getElementById(id);
 
-  let cart = load("pc_cart", []);
+  function normalizeGediItem(item) {
+    if (item?.productId !== "certified-gadi" || item.title !== "Certified Gadi") return item;
+    const [type, color] = String(item.variant || "").split("/").map(part => part.trim());
+    const fit = ({ "Regular Tee": "regular", "Oversized Tee": "oversized", Hoodie: "hoodie" })[type];
+    const shade = (color || "").toLowerCase();
+    return {
+      ...item,
+      title: "Certified Gedi",
+      img: fit && ["black","white"].includes(shade) ? `/assets/img/certified-gedi/${fit}-${shade}.webp` : item.img,
+    };
+  }
+
+  const storedCart = load("pc_cart", []);
+  let cart = Array.isArray(storedCart) ? storedCart.map(normalizeGediItem) : [];
+  if (cart.some((item, index) => item !== storedCart[index])) save("pc_cart", cart);
   // Keep delivery details only in this page, not in persistent browser storage.
   try { localStorage.removeItem("pc_cust"); } catch {}
   const cust = Object.create(null);
@@ -348,6 +362,7 @@
 
   window.Cart = {
     add(item, open) {
+      item = normalizeGediItem(item);
       const key = item.title + item.variant;
       const found = cart.find((i) => i.title + i.variant === key);
       if (found) { if (found.qty < 10) found.qty++; }

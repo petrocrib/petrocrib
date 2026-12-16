@@ -176,7 +176,7 @@ async function renderProduct() {
         const match = /\/(regular|oversized|hoodie)-(black|white)\.webp(?:\?|$)/i.exec(src);
         if (!match) return [];
         const [, fit, color] = match;
-        return [{ src, alt: `${cap(color)} Certified Gadi ${fit === "hoodie" ? "hoodie" : fit + " tee"} mockup`, mockup: true, fit, color }];
+        return [{ src, alt: `${cap(color)} ${p.title} ${fit === "hoodie" ? "hoodie" : fit + " tee"} mockup`, mockup: true, fit, color }];
       });
       if (photos.length) {
         const fit = ({ "Regular Tee": "regular", "Oversized Tee": "oversized", Hoodie: "hoodie" })[state.type];

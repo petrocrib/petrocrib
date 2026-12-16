@@ -1,6 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { homePage, loadCatalog, productPage, shoppingFeed, sitemap } from "../lib/store-seo.mjs";
 
+const fixture = {"handle":"certified-gadi","title":"Certified Gadi","body":"<p>For the ones who know the elephant lineup better than the match lineup. Certified Gadi puts a comic-panel Pooram elephant and its golden nettipattam front and centre.</p><p>Available in black and white as a regular tee, oversized tee or hoodie.</p><p><small>Garment images are product mockups.</small></p>","images":["https://www.petrocrib.in/assets/img/certified-gadi/regular-black.webp","https://www.petrocrib.in/assets/img/certified-gadi/regular-white.webp","https://www.petrocrib.in/assets/img/certified-gadi/oversized-black.webp","https://www.petrocrib.in/assets/img/certified-gadi/oversized-white.webp","https://www.petrocrib.in/assets/img/certified-gadi/hoodie-black.webp","https://www.petrocrib.in/assets/img/certified-gadi/hoodie-white.webp"],"types":["Regular Tee","Oversized Tee","Hoodie"],"typePrices":{"Regular Tee":500,"Oversized Tee":800,"Hoodie":1000},"colors":["black","white"],"sizes":["S","M","L","XL","2XL"],"minPrice":500,"maxPrice":1000};
+async function loadPreviewCatalog(req) {
+  const host = String(req.headers.host || "");
+  const origin = /^petrocrib-[a-z0-9-]+\.vercel\.app$/.test(host) ? `https://${host}` : "";
+  const existing = await loadCatalog();
+  if (process.env.VERCEL_ENV !== "preview" || !origin || existing.some(p => p.handle === fixture.handle)) return existing;
+  return [{...fixture,images:fixture.images.map(src=>src.replace("https://www.petrocrib.in",origin))},...existing];
+}
+
 export default async function handler(req, res) {
   const search = new URL(req.url, "https://www.petrocrib.in").searchParams;
   const view = search.get("view");
@@ -13,7 +22,7 @@ export default async function handler(req, res) {
     const template = await readFile(new URL("../index.html", import.meta.url), "utf8");
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     try {
-      const products = await loadCatalog();
+      const products = await loadPreviewCatalog(req);
       res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=60, stale-while-revalidate=120, stale-if-error=600");
       return res.status(200).send(homePage(template, products));
     } catch (error) {
@@ -22,7 +31,7 @@ export default async function handler(req, res) {
     }
   }
   try {
-    const products = await loadCatalog();
+    const products = await loadPreviewCatalog(req);
     let content;
     if (view === "product") {
       const product = products.find(({ handle }) => handle === search.get("handle"));

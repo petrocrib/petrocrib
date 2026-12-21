@@ -43,9 +43,27 @@ function chitramImage(value) {
     return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
   } catch { return ""; }
 }
+function gridGalleryPhotos(handle, images) {
+  return [
+    ...(handle === "thendi" ? [THENDI_GALLERY.black.src, THENDI_GALLERY.duo.src] : []),
+    ...(handle === "blue-tick" ? BLUE_TICK_PHOTOS.map(photo => photo.src) : []),
+    ...images,
+  ].map(chitramImage).filter(Boolean);
+}
 async function renderGrid() {
   const grid = document.getElementById("grid");
   if (!grid) return;
+  const embedded = document.getElementById("home-gallery-data");
+  if (embedded) {
+    try {
+      const gallery = Object.fromEntries(Object.entries(JSON.parse(embedded.textContent))
+        .map(([handle, images]) => [handle, gridGalleryPhotos(handle, images)]));
+      window.initChitramCards?.(grid, gallery);
+      return;
+    } catch {
+      // Fall back to the public catalog if a response lacks usable gallery data.
+    }
+  }
   let products;
   try { products = await loadProducts(); } catch { return; }
   const track = document.getElementById("marqueeTrack");
@@ -67,16 +85,14 @@ async function renderGrid() {
     const gediCover = isGedi && images.find(src => /\/oversized-black\.webp(?:\?|$)/i.test(src));
     const priceLabel = (isGedi ? "From " : "") + money(p.minPrice);
     const img = gediCover || (p.handle === "thendi" ? THENDI_GALLERY.white.src : (p.handle === ABSOLUTE && absoluteWhitePhoto(p)) || images[0]) || "";
-    galleryPhotos[p.handle] = [
-      ...(p.handle === "thendi" ? [THENDI_GALLERY.black.src, THENDI_GALLERY.duo.src] : []),
-      ...(p.handle === "blue-tick" ? BLUE_TICK_PHOTOS.map(photo => photo.src) : []),
+    galleryPhotos[p.handle] = gridGalleryPhotos(p.handle, [
       ...(gediCover ? [gediCover, ...images.filter(src => src !== gediCover)] : images),
       ...(p.handle === ABSOLUTE ? products.find(x => x.handle === ORANGE_EDITION)?.images || [] : []),
-    ].map(chitramImage).filter(Boolean);
+    ]);
     const cover = chitramImage(img);
     return `
       <a class="card" data-handle="${escapeHtml(p.handle)}" href="product.html?handle=${encodeURIComponent(p.handle)}">
-        ${cover ? `<img loading="${index < 4 ? "eager" : "lazy"}" width="540" height="574" decoding="async" src="${escapeHtml(cover)}" alt="${escapeHtml(p.title)}">` : ""}
+        ${cover ? `<img loading="${index < 2 ? "eager" : "lazy"}" width="540" height="574" decoding="async" src="${escapeHtml(cover)}" alt="${escapeHtml(p.title)}">` : ""}
         <span class="card-label"><span class="card-title">${escapeHtml(p.title)}</span><span class="card-price">${priceLabel}</span></span>
       </a>`;
   }).join("");
@@ -209,7 +225,8 @@ async function renderProduct() {
   let views = galleryViews();
   function thumbnailMarkup() {
     return views.map(({ src, alt, mockup }, index) => {
-      const preview = mockup && !isCertifiedGadi ? src.replace(/\.webp$/, "-thumb.webp") : src;
+      const knownGediAsset = isCertifiedGadi && /^\/assets\/img\/certified-gedi\/(?:regular|oversized|hoodie)-(?:black|white)\.webp(?:\?|$)/.test(src);
+      const preview = mockup && (!isCertifiedGadi || knownGediAsset) ? src.replace(/\.webp(?=\?|$)/, "-thumb.webp") : src;
       return `<button type="button" class="thumb-button" data-i="${index}" aria-label="View ${escapeHtml(alt)}" aria-pressed="${index === 0}"><img src="${escapeHtml(preview)}" loading="lazy" decoding="async" width="72" height="72" class="${index === 0 ? "active" : ""}" alt=""></button>`;
     }).join("");
   }

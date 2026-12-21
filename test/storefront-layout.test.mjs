@@ -38,3 +38,38 @@ test("customer order tracking ships as a static, noindex page with no customer d
   assert.doesNotMatch(page, /data-tracking-demo|example\.test|DEMO123456/);
   assert.doesNotMatch(page, /<form[^>]+action=/i);
 });
+
+test("home sends lazy cards and safe compact swipe data, without the checkout SDK", async () => {
+  const home = homePage(await readFile("index.html", "utf8"), [
+    ...products,
+    { ...p("last-product", "</script><script>bad()</script>"), images: ["/assets/custom.webp?text=<x>"] },
+  ]);
+  const match = home.match(/<script type="application\/json" id="home-gallery-data">([^<]*)<\/script>/);
+  assert.ok(match);
+  const gallery = JSON.parse(match[1]);
+  assert.deepEqual(gallery["last-product"], ["/assets/custom.webp?text=%3Cx%3E"]);
+  assert.deepEqual(gallery["thendi"], ["/assets/img/chitram/example.webp"]);
+  assert.equal((home.match(/<img loading="eager"/g) || []).length, 2);
+  assert.match(home, /<img loading="lazy"/);
+  assert.match(home, /chitram-desktop\.webp"[^>]+fetchpriority="high"/);
+  assert.doesNotMatch(home, /checkout\.razorpay\.com|src="products\.js"/);
+  assert.match(await readFile("cart.html", "utf8"), /checkout\.razorpay\.com/);
+});
+
+test("all six Certified Gedi thumbnails are small and their original photos remain available", async () => {
+  for (const fit of ["regular", "oversized", "hoodie"]) {
+    for (const color of ["black", "white"]) {
+      const path = `dist/assets/img/certified-gedi/${fit}-${color}`;
+      const [image, thumb] = await Promise.all([readFile(path + ".webp"), readFile(path + "-thumb.webp")]);
+      assert.ok(thumb.length > 0 && thumb.length < image.length / 10);
+      assert.equal(thumb.toString("ascii", 8, 12), "WEBP");
+    }
+  }
+});
+
+test("an empty public catalog shows the friendly message and retains fallback template", async () => {
+  const template = await readFile("index.html", "utf8");
+  assert.match(homePage(template, []), /No designs are live right now/);
+  assert.match(homePage(template, []), /id="home-gallery-data">\{\}<\/script>/);
+  assert.doesNotMatch(template, /id="home-gallery-data"/);
+});
